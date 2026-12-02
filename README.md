@@ -120,3 +120,5 @@ TestPulse is licensed under the [GNU AGPLv3](LICENSE).
 ## Contributing
 
 Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) — TestPulse uses the [Developer Certificate of Origin](https://developercertificate.org/) (DCO): sign your commits with `git commit -s`.
+
+Have an idea or want something changed but don't want to write the code yourself? See [Requesting a change or feature](CONTRIBUTING.md#requesting-a-change-or-feature) in CONTRIBUTING.md — [open an issue](https://github.com/Barayo/TestPulse/issues/new), no PR required.

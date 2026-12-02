@@ -99,6 +99,11 @@ when in doubt.
 - The release ladder and per-version scope live in `ROADMAP.md`. Settled v0.1
   design decisions (versioning, run model, MCP tool surface, UI thickness) are
   recorded there — don't re-litigate them.
+- **`CHANGELOG.md` is maintained from 1.0.1 onward** (standing rule, started
+  2026-12-02): every release gets an entry under its version heading, [Keep a
+  Changelog](https://keepachangelog.com/en/1.1.0/) format, before tagging.
+  Versioning follows [SemVer](https://semver.org/): patch for fixes/security
+  bumps, minor for backward-compatible additions, major for breaking changes.
 - Commits: DCO sign-off required (`git commit -s`); commits are SSH-signed via
   1Password (`gpg.format ssh`). Messages follow the
   [Angular/Karma commit convention](https://karma-runner.github.io/6.4/dev/git-commit-msg.html)

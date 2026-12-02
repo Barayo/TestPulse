@@ -19,6 +19,27 @@ git commit -s -m "feat: add whatever"
 This appends a `Signed-off-by: Your Name <you@example.com>` trailer. CI rejects
 pull requests containing commits without a sign-off.
 
+## Requesting a change or feature
+
+Don't have time or inclination to write code? You can still shape the
+roadmap:
+
+1. Check [open issues](https://github.com/Barayo/TestPulse/issues) and the
+   [Project board](https://github.com/Barayo/TestPulse/projects) to see if
+   it's already tracked.
+2. If not, [open an issue](https://github.com/Barayo/TestPulse/issues/new)
+   describing the problem, not just the solution you have in mind — lead
+   with a one-line user story (*"As a {role}, when I {situation}, I want to
+   {goal}."*) so the motivation is clear even if the implementation changes.
+3. Label it `backlog` if you're not planning to implement it yourself.
+   Maintainers triage backlog issues onto the Project board; unscheduled
+   ideas live there, not in `ROADMAP.md`.
+
+Feature work that lands in the codebase always starts as a written
+[OpenSpec](openspec/) proposal before any implementation code — so even a
+maintainer-authored feature goes through the same "describe it before you
+build it" step your issue kicks off.
+
 ## Development workflow
 
 TestPulse is developed **spec-first**: changes start as [OpenSpec](openspec/) proposals
@@ -38,7 +59,7 @@ openspec/          specs and change proposals
 
 ### Prerequisites
 
-- Go 1.22+
+- Go 1.26+
 - Node.js 20+
 - Docker (for the compose stack and integration verification)
 
