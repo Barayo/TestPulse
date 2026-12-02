@@ -17,6 +17,26 @@ TestPulse is an AI-native, MCP-first test management platform. Humans get a clea
 - **Genuinely open source** — AGPLv3, built entirely on open-source technology. The open core includes SSO.
 - **Trivially self-hostable** — a single Go binary, a PostgreSQL database, multi-arch container images (amd64 + arm64). One `docker compose up` to evaluate; a Helm chart for production Kubernetes.
 
+## How TestPulse compares
+
+| | License | Built-in MCP / AI-agent server |
+|---|---|---|
+| **TestPulse** | AGPLv3 (open source) | ✅ part of the core binary |
+| TestRail | Proprietary | ❌ |
+| Qase | Proprietary | ❌ |
+| Zephyr Scale | Proprietary | ❌ |
+| Kiwi TCMS | Open source | ❌ |
+| Xray | Proprietary | ❌ |
+| Tuskr | Proprietary | ❌ |
+
+TestRail, Qase, Zephyr Scale, Kiwi TCMS, Xray, and Tuskr are trademarks of
+their respective owners; this comparison is independent and unofficial, and
+TestPulse is not affiliated with, endorsed by, or sponsored by any of them
+(see [docs/integrations.md](docs/integrations.md) for full per-tool
+attribution). Moving an existing case library from any of the six into
+TestPulse is a built-in, structural import — see
+[docs/integrations.md](docs/integrations.md).
+
 ## Screenshots
 
 ### Run execution
