@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-09
+
+### Security
+
+- Resolved 3 open Dependabot alerts (1 critical, 2 moderate): bumped
+  `shadcn` 4.13.0 → 4.24.1, which resolved `minimatch` past both advisories
+  and `cross-spawn` past its advisory as a side effect of the same
+  dependency tree update. (#261, #262)
+
 ## [1.0.1] - 2026-12-02
 
 ### Security
@@ -33,6 +42,7 @@ flaky-case detection), an MCP server for AI agents, a Jira connector, and
 structural migration importers from TestRail, Qase, Zephyr Scale, Kiwi
 TCMS, Xray, and Tuskr.
 
-[Unreleased]: https://github.com/Barayo/TestPulse/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/Barayo/TestPulse/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/Barayo/TestPulse/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/Barayo/TestPulse/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Barayo/TestPulse/releases/tag/v1.0.0
