@@ -168,6 +168,29 @@ describe('CreateCasePage', () => {
     })
   })
 
+  it('clicking Create test case twice in quick succession only creates one case (regression: double-click duplicated the case)', async () => {
+    mockCreateAPI()
+    let resolvePost: (value: { data: { key: string; currentVersion: number }; response: { ok: boolean } }) => void
+    mockPOST.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolvePost = resolve
+        }),
+    )
+    renderCreate()
+    const title = await screen.findByRole('textbox', { name: /title/i })
+    await userEvent.type(title, 'Double click me')
+
+    const button = screen.getByRole('button', { name: /create test case/i })
+    await userEvent.click(button)
+    await userEvent.click(button)
+
+    resolvePost!({ data: { key: 'CHK-9', currentVersion: 1 }, response: { ok: true } })
+    await waitFor(() => {
+      expect(mockPOST).toHaveBeenCalledTimes(1)
+    })
+  })
+
   it('shows the server\'s validation error inline when creation is rejected (regression: was silently swallowed)', async () => {
     mockCreateAPI()
     mockPOST.mockResolvedValue({

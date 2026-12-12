@@ -51,6 +51,7 @@ export default function CreateCasePage() {
   const [automated, setAutomated] = useState(false)
   const [customFieldValues, setCustomFieldValues] = useState<Record<string, string>>({})
   const [createError, setCreateError] = useState<string | undefined>(undefined)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   useEffect(() => {
     if (!projectKey) return
@@ -87,31 +88,36 @@ export default function CreateCasePage() {
   ])
 
   async function submitCreate() {
-    if (!title.trim() || !projectKey) return
+    if (!title.trim() || !projectKey || isSubmitting) return
+    setIsSubmitting(true)
     setCreateError(undefined)
-    const { data, error, response } = await api.POST('/api/v1/projects/{projectKey}/cases', {
-      params: { path: { projectKey } },
-      body: {
-        title: title.trim(),
-        folderId: (targetFolder ?? root)?.id ?? '',
-        steps: steps.filter((s) => s.action?.trim() || s.groupRef),
-        description,
-        format,
-        gherkinSource,
-        parameters,
-        priority,
-        tags,
-        platform: platform.trim(),
-        testType: testType.trim(),
-        automated,
-        customFields: customFieldValues,
-      },
-    })
-    if (!response.ok) {
-      setCreateError((error as { error?: string })?.error ?? t('CreateCasePage.createFailed'))
-      return
+    try {
+      const { data, error, response } = await api.POST('/api/v1/projects/{projectKey}/cases', {
+        params: { path: { projectKey } },
+        body: {
+          title: title.trim(),
+          folderId: (targetFolder ?? root)?.id ?? '',
+          steps: steps.filter((s) => s.action?.trim() || s.groupRef),
+          description,
+          format,
+          gherkinSource,
+          parameters,
+          priority,
+          tags,
+          platform: platform.trim(),
+          testType: testType.trim(),
+          automated,
+          customFields: customFieldValues,
+        },
+      })
+      if (!response.ok) {
+        setCreateError((error as { error?: string })?.error ?? t('CreateCasePage.createFailed'))
+        return
+      }
+      if (data) navigate(`/projects/${projectKey}/cases/${data.key}`)
+    } finally {
+      setIsSubmitting(false)
     }
-    if (data) navigate(`/projects/${projectKey}/cases/${data.key}`)
   }
 
   return (
@@ -156,7 +162,7 @@ export default function CreateCasePage() {
             <Button variant="outline" asChild>
               <Link to={`/projects/${projectKey}/library/${(targetFolder ?? root)?.id ?? ''}`}>{t('CreateCasePage.cancel')}</Link>
             </Button>
-            <Button disabled={!title.trim() || !canCreate} onClick={() => void submitCreate()}>
+            <Button disabled={!title.trim() || !canCreate || isSubmitting} onClick={() => void submitCreate()}>
               {t('CreateCasePage.createTestCase')}
             </Button>
           </div>
