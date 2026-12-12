@@ -346,6 +346,28 @@ describe('ProjectsPage', () => {
     })
   })
 
+  describe('accent bar (regression: statusBorderClass painted nothing)', () => {
+    it('fills the expanded card accent bar with a visible color, not a border-color-only class', async () => {
+      mockProjectsList([project({ id: 'p1', name: 'Healthy Project' })], [summary({ projectId: 'p1', passRate: 90 })])
+      renderPage()
+      const heading = await screen.findByRole('heading', { name: 'Healthy Project' })
+      const card = heading.closest('div.group') as HTMLElement
+      const accent = card.firstElementChild as HTMLElement
+      expect(accent).toHaveAttribute('aria-hidden', 'true')
+      expect(accent).toHaveClass('bg-primary')
+      expect(accent.className).not.toMatch(/\bborder-l-/)
+    })
+
+    it('also gives the compact list card a visible accent fill', async () => {
+      mockProjectsList(manyProjects(11), manySummaries(11))
+      renderPage()
+      const heading = await screen.findByText('Project 0')
+      const card = heading.closest('div.group') as HTMLElement
+      const accent = card.querySelector('span[aria-hidden="true"].bg-primary')
+      expect(accent).not.toBeNull()
+    })
+  })
+
   describe('density-adaptive view mode', () => {
     it('defaults to the expanded view for 10 or fewer projects on desktop', async () => {
       mockProjectsList(manyProjects(10), manySummaries(10))

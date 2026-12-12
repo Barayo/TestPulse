@@ -25,7 +25,7 @@ import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { StatusPill, ProgressBar, healthLabel, statusBorderClass } from '@/components/HealthBar'
+import { StatusPill, ProgressBar, healthLabel, healthColor } from '@/components/HealthBar'
 import { timeAgo } from '@/lib/timeAgo'
 import { useProjectSummaries, type ProjectSummary } from '@/lib/useProjectSummaries'
 import { useAuth } from '@/lib/useAuth'
@@ -1005,7 +1005,7 @@ function ExpandedGrid({
           <li key={p.id}>
             <div className="group relative flex w-full flex-col gap-3.5 overflow-hidden rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/40">
               <span
-                className={`absolute inset-y-0 left-0 w-1 ${statusBorderClass(p.passRate)}`}
+                className={`absolute inset-y-0 left-0 w-1 ${p.passRate === null ? 'bg-border' : healthColor(p.passRate)}`}
                 aria-hidden="true"
               />
               <button type="button" onClick={() => onNavigate(p.id)} className="flex flex-col gap-3.5 text-left">
@@ -1105,7 +1105,11 @@ function CompactList({
     <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
       {projects.map((p) => (
         <li key={p.id}>
-          <div className="group relative flex w-full flex-col gap-3.5 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary/40">
+          <div className="group relative flex w-full flex-col gap-3.5 overflow-hidden rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary/40">
+            <span
+              className={`absolute inset-y-0 left-0 w-1 ${p.passRate === null ? 'bg-border' : healthColor(p.passRate)}`}
+              aria-hidden="true"
+            />
             <button type="button" onClick={() => onNavigate(p.id)} className="flex flex-col gap-3.5 text-left">
               <span className="flex items-start justify-between gap-2">
                 <span className="flex min-w-0 items-center gap-1.5">
