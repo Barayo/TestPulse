@@ -83,7 +83,10 @@ function mockExplorerAPI(overrides: Partial<Record<string, unknown>> = {}) {
     const suitesPath = anon ? '/api/v1/public/projects/{projectKey}/suites' : '/api/v1/projects/{projectKey}/suites'
     const flakyPath = anon ? '/api/v1/public/projects/{projectKey}/flaky-cases' : '/api/v1/projects/{projectKey}/flaky-cases'
     if (path === projectPath)
-      return Promise.resolve({ data: { id: 'p1', name: 'Banca Móvil', archived: false, createdAt: '' }, response: { ok: true } })
+      return Promise.resolve({
+        data: { id: 'p1', name: 'Banca Móvil', archived: Boolean(overrides.archived), createdAt: '' },
+        response: { ok: true },
+      })
     if (path === foldersPath)
       return Promise.resolve({
         data: { items: overrides.folders ?? [root, transferencias, nacionales], nextCursor: null },
@@ -299,6 +302,28 @@ describe('FolderExplorerPage', () => {
     renderExplorer()
     await userEvent.click(await screen.findByText('Daily transfer limit'))
     expect(await screen.findByTestId('case-detail-probe')).toHaveTextContent('case detail for c1')
+  })
+
+  describe('archived project (regression: writes were only rejected after a full form fill-out, no upfront indication)', () => {
+    it('disables New section, New test case, and Import so the user never fills out a form the server will reject', async () => {
+      mockExplorerAPI({ archived: true })
+      renderExplorer()
+      await within(await screen.findByRole('list', { name: 'Section contents' })).findByText('Nacionales')
+
+      expect(screen.getByRole('button', { name: '+ New section' })).toBeDisabled()
+      expect(screen.getByRole('button', { name: '+ New test case' })).toBeDisabled()
+      expect(screen.getByRole('button', { name: /^import$/i })).toBeDisabled()
+    })
+
+    it('leaves New section, New test case, and Import enabled on a non-archived project', async () => {
+      mockExplorerAPI({ archived: false })
+      renderExplorer()
+      await within(await screen.findByRole('list', { name: 'Section contents' })).findByText('Nacionales')
+
+      expect(screen.getByRole('button', { name: '+ New section' })).toBeEnabled()
+      expect(screen.getByRole('link', { name: '+ New test case' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /^import$/i })).toBeEnabled()
+    })
   })
 
   describe('moving a case', () => {

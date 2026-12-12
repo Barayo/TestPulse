@@ -1075,7 +1075,7 @@ export default function FolderExplorerPage() {
               }}
               newFolderError={createFolderError}
               onDropCase={(caseKey, folderId) => void moveCase(caseKey, folderId)}
-              canCreate={Boolean(permissions?.sectionCreate)}
+              canCreate={Boolean(permissions?.sectionCreate) && !project?.archived}
               width={treeWidth.width}
             />
             <ResizeHandle
@@ -1107,6 +1107,8 @@ export default function FolderExplorerPage() {
               <Button
                 type="button"
                 variant="outline"
+                disabled={project?.archived}
+                title={project?.archived ? t('FolderExplorerPage.archivedReadOnlyTooltip') : undefined}
                 onClick={() => {
                   setContentCreatingFolder(true)
                   setNewFolderName('')
@@ -1116,11 +1118,16 @@ export default function FolderExplorerPage() {
                 {t('FolderExplorerPage.newSectionButton')}
               </Button>
             )}
-            {permissions?.caseCreate && (
-              <Button type="button" asChild>
-                <Link to={`/projects/${projectKey}/cases/new?folderId=${selectedFolderId}`}>{t('FolderExplorerPage.newTestCaseButton')}</Link>
-              </Button>
-            )}
+            {permissions?.caseCreate &&
+              (project?.archived ? (
+                <Button type="button" disabled title={t('FolderExplorerPage.archivedReadOnlyTooltip')}>
+                  {t('FolderExplorerPage.newTestCaseButton')}
+                </Button>
+              ) : (
+                <Button type="button" asChild>
+                  <Link to={`/projects/${projectKey}/cases/new?folderId=${selectedFolderId}`}>{t('FolderExplorerPage.newTestCaseButton')}</Link>
+                </Button>
+              ))}
             {/* Desktop only for now — a 375px toolbar has no room left
                 alongside "Browse sections" (mobile's own critical nav
                 affordance) even with icon-only buttons; a real mobile
@@ -1131,7 +1138,8 @@ export default function FolderExplorerPage() {
                 type="button"
                 variant="outline"
                 size="icon"
-                title={t('FolderExplorerPage.importTitle')}
+                disabled={project?.archived}
+                title={project?.archived ? t('FolderExplorerPage.archivedReadOnlyTooltip') : t('FolderExplorerPage.importTitle')}
                 aria-label={t('FolderExplorerPage.importTitle')}
                 onClick={() => {
                   setImportFile(null)

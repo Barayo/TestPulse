@@ -355,6 +355,7 @@
   "FolderExplorerPage.libraryBreadcrumb": "Library",
   "FolderExplorerPage.logIn": "Log in",
   "FolderExplorerPage.manualOption": "Manual",
+  "FolderExplorerPage.archivedReadOnlyTooltip": "This project is archived and read-only",
   "FolderExplorerPage.moveItemsDialogTitle": "Move {{count}} {{itemWord}} to…",
   "FolderExplorerPage.moveToDialogTitle": "Move to…",
   "FolderExplorerPage.moveToMenuLabel": "Move to…",
