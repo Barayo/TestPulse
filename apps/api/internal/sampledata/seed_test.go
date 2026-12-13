@@ -684,6 +684,38 @@ func TestSeedContentEndsOnAHealthyRun(t *testing.T) {
 // suite with a genuine case-level regression and recovery between them, so
 // both comparison entry points ("Compare to previous run" and the explicit
 // picker) have real data to demonstrate.
+// TestSeedHasAGenuinelyHealthyProject covers #249: the project-level health
+// rollup (ProjectSummaries) aggregates pass rate across every run's items for
+// a project, not just its latest run (#221) — a regression the Sample
+// Project's own tuned run history can't clear (it tops out at 77%, by
+// design, to also showcase flaky/failed/blocked cases). At least one seeded,
+// non-archived project must still demonstrate the "Healthy" (>=80%) band so
+// a new evaluator actually sees one.
+func TestSeedHasAGenuinelyHealthyProject(t *testing.T) {
+	svc := seededService(t)
+	ctx := context.Background()
+	if err := sampledata.Seed(ctx, svc); err != nil {
+		t.Fatalf("Seed: %v", err)
+	}
+	actorCtx := adminActorCtx(t, svc)
+
+	summaries, err := svc.ProjectSummaries(actorCtx)
+	if err != nil {
+		t.Fatalf("ProjectSummaries: %v", err)
+	}
+
+	var sawHealthy bool
+	for _, s := range summaries {
+		if !s.Archived && s.PassRate != nil && *s.PassRate >= 80 {
+			sawHealthy = true
+			break
+		}
+	}
+	if !sawHealthy {
+		t.Error("no non-archived seeded project reaches the Healthy (>=80%) pass-rate band")
+	}
+}
+
 func TestSeedContentHasARunComparisonShowcase(t *testing.T) {
 	svc := seededService(t)
 	ctx := context.Background()

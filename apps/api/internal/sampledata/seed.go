@@ -1121,6 +1121,10 @@ func Seed(ctx context.Context, svc *service.Service) error {
 		return fmt.Errorf("sampledata: %w", err)
 	}
 
+	if err := seedHealthyShowcase(ctx, svc); err != nil {
+		return fmt.Errorf("sampledata: %w", err)
+	}
+
 	return nil
 }
 
@@ -1158,6 +1162,64 @@ func seedArchivedShowcase(ctx context.Context, svc *service.Service) error {
 	archived := true
 	if _, err := svc.UpdateProject(ctx, p.ID, service.ProjectUpdate{Archived: &archived}); err != nil {
 		return fmt.Errorf("archiving showcase project: %w", err)
+	}
+	return nil
+}
+
+// seedHealthyShowcase demonstrates the project health indicator's "Healthy"
+// (>=80%) band with a real example (#249). The Sample Project itself
+// deliberately never clears this band — it tops out at 77% in aggregate by
+// design, since its carefully tuned run history exists to showcase flaky,
+// failed, and blocked cases too, and ProjectRepo.Summaries aggregates pass
+// rate across every run's items for a project (#221), not just its latest
+// run. A small, genuinely healthy project is seeded separately instead of
+// retuning the Sample Project's history, the same reasoning
+// seedArchivedShowcase above already uses for its own showcase.
+func seedHealthyShowcase(ctx context.Context, svc *service.Service) error {
+	p, err := svc.CreateProject(ctx, service.ProjectInput{
+		Name:        "Healthy Example",
+		Description: "A small project with a clean run history — demonstrates the project health indicator's \"Healthy\" (80%+ pass rate) band.",
+	})
+	if err != nil {
+		return fmt.Errorf("creating healthy showcase project: %w", err)
+	}
+	root, err := RootFolder(ctx, svc, p.ID)
+	if err != nil {
+		return err
+	}
+	titles := []string{
+		"User can sign in with valid credentials",
+		"User can reset a forgotten password",
+		"User can update their profile",
+		"User can sign out",
+	}
+	caseIDs := make([]string, len(titles))
+	for i, title := range titles {
+		c, err := svc.CreateCase(ctx, p.ID, root.ID, domain.CaseContent{
+			Title:    title,
+			Steps:    []domain.Step{{Action: "Perform the action described in the title", Expected: "It succeeds"}},
+			Priority: domain.PriorityMedium,
+			Platform: "web",
+			TestType: "functional",
+		})
+		if err != nil {
+			return fmt.Errorf("creating healthy showcase case: %w", err)
+		}
+		caseIDs[i] = c.ID
+	}
+	verdicts := make([]domain.Verdict, len(caseIDs))
+	for i := range verdicts {
+		verdicts[i] = domain.VerdictPass
+	}
+	if err := RunWithVerdicts(ctx, svc, p.ID, "Smoke test", caseIDs, verdicts); err != nil {
+		return fmt.Errorf("sampledata: %w", err)
+	}
+	run, err := runByName(ctx, svc, p.ID, "Smoke test")
+	if err != nil {
+		return fmt.Errorf("sampledata: %w", err)
+	}
+	if err := svc.CloseRun(ctx, run.ID); err != nil {
+		return fmt.Errorf("sampledata: closing healthy showcase run: %w", err)
 	}
 	return nil
 }
