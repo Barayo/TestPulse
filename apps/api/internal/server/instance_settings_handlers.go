@@ -73,7 +73,7 @@ func (h *api) updateInstanceSettings(w http.ResponseWriter, r *http.Request) {
 		auth, err := h.buildProposedOIDCAuthenticator(r.Context(), in)
 		if err != nil {
 			writeJSON(w, http.StatusBadRequest, map[string]string{
-				"error": "could not reach the OIDC issuer's discovery document: " + err.Error(),
+				"error": "could not reach that issuer — check the URL and try again",
 			})
 			return
 		}

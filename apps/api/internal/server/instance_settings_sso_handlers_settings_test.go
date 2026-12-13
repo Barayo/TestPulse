@@ -37,6 +37,14 @@ func TestScenario_PatchInstanceSettingsRejectsUnreachableIssuerBeforePersisting(
 		"oidcIssuer": "https://this-issuer-does-not-exist.invalid", "oidcClientId": "testpulse", "oidcClientSecret": "shh",
 	}, 400, &errBody)
 
+	// Regression: this used to be a raw Go error (e.g. "dial tcp: lookup
+	// ... no such host"), leaking internal implementation detail to an
+	// admin-facing form instead of a friendly message (#267).
+	const wantMessage = "could not reach that issuer — check the URL and try again"
+	if errBody.Error != wantMessage {
+		t.Errorf("error = %q, want %q", errBody.Error, wantMessage)
+	}
+
 	if manager.Get() != nil {
 		t.Error("manager should remain unset after a rejected save")
 	}
