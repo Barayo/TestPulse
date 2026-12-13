@@ -66,6 +66,13 @@ beforeEach(() => {
 })
 
 describe('ProjectReportsPage', () => {
+  it('describes what Compare runs does, matching its neighbors\' level of detail (regression: read as an unfinished stub)', async () => {
+    mockReportsAPI()
+    renderPage()
+    await screen.findByText('Compare runs', { selector: 'h2, h3, [data-slot="card-title"]' })
+    expect(screen.getByText('See exactly what changed between two closed runs, case by case.')).toBeInTheDocument()
+  })
+
   it('shows the project-wide status breakdown', async () => {
     mockReportsAPI()
     renderPage()

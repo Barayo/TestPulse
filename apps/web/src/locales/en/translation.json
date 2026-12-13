@@ -938,6 +938,7 @@
   "ProjectPage.tryImportAgain": "Try the import again",
   "ProjectReportsPage": {
     "compareRunsButton": "Compare runs",
+    "compareRunsDescription": "See exactly what changed between two closed runs, case by case.",
     "compareRunsHeading": "Compare runs",
     "flakyCasesAriaLabel": "Flaky cases",
     "flakyCasesHeading": "Flaky cases",

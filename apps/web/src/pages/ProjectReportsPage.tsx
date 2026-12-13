@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { api } from '@/lib/api'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { trimProjectBreadcrumb } from '@/lib/trimProjectBreadcrumb'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { RunStatusBreakdown } from '@/components/RunStatusBreakdown'
 import { FlakyPill } from '@/components/Pills'
@@ -126,6 +126,7 @@ export default function ProjectReportsPage() {
       <Card>
         <CardHeader>
           <CardTitle className="tp-heading">{t('ProjectReportsPage.compareRunsHeading')}</CardTitle>
+          <CardDescription>{t('ProjectReportsPage.compareRunsDescription')}</CardDescription>
         </CardHeader>
         <CardContent>
           <Button type="button" onClick={() => navigate(`/projects/${projectKey}/runs/compare`)}>
