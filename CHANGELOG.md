@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Double-clicking "Create test case" silently created a duplicate case; the
+  submit button now guards against re-entrant submits. (#264)
+- ProjectsPage's status accent bar was invisible in both themes (a
+  border-color class with no accompanying border-width); switched to the
+  bg-fill idiom already used correctly on Suites/Releases, and added the
+  missing accent to the compact list view too. (#243)
+- An archived project's Library rendered its write controls (New section,
+  New test case, Import) fully enabled, only rejecting a write after a full
+  form fill-out; they're now disabled up front with an explanatory tooltip.
+  (#265)
+- The Reports page's "Compare runs" card read as an unfinished stub next to
+  its fully-fleshed-out siblings; added one line of supporting copy. (#266)
+- Submitting an invalid OIDC Issuer URL surfaced a raw Go dial/lookup error
+  to the admin-facing form instead of a readable message. (#267)
+- The Sample Project's seed data had no project that reached the "Healthy"
+  (80%+) pass-rate band, since the project-level rollup aggregates across
+  every run's items, not just the latest; seeded a small, separate project
+  with a clean run history to demonstrate it. (#249)
+- README's Configuration table had no way to discover how to log in after
+  the Docker Compose quickstart; ROADMAP's release ladder and MCP
+  tool-surface count were both stale. (#228, #229)
+
 ## [1.0.2] - 2026-12-09
 
 ### Security
