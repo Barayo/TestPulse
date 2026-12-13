@@ -94,8 +94,11 @@ helm install testpulse deploy/helm/testpulse \
 | `TESTPULSE_DATABASE_URL` | *(required)* | PostgreSQL connection string |
 | `TESTPULSE_ADDR` | `:8080` | HTTP listen address |
 | `TESTPULSE_LOG_LEVEL` | `info` | `debug`, `info`, `warn`, or `error` |
+| `TESTPULSE_ADMIN_EMAIL`, `TESTPULSE_ADMIN_PASSWORD` | — | Seed one admin user on first startup. If left unset, the first person to visit the running instance sets up the admin account themselves at `/setup` instead |
 
-Schema migrations run automatically and idempotently at startup.
+Schema migrations run automatically and idempotently at startup. See
+[docs/deployment.md](docs/deployment.md) for the full configuration
+reference, including SSO, SMTP, and TLS options.
 
 ## Documentation
 

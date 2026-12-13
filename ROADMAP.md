@@ -13,7 +13,7 @@ Current status of every rung, one card per OpenSpec change (not per task — gra
 | v0.0 | Walking skeleton | `establish-architecture` |
 | **v0.1** | **MVP: agent-usable test management** | `add-core-domain`, `add-identity-basics`, `add-mcp-server` |
 | v0.2 | Team-ready | `add-sso-oidc`, `add-project-rbac` |
-| v0.3 | Insight | `add-reporting` |
+| v0.3 | Insight | `add-reporting`, `add-run-configurations`, `add-unit-test-inventory` |
 | v0.4 | Connected | `add-jira-connector` |
 | v0.5+ | Enterprise-curious | SAML, SCIM, advanced audit exports |
 
@@ -53,6 +53,8 @@ The differentiator ships first: the MCP server is *in* the MVP, because a generi
   - **Run-level status chart — shipped**, pulled forward by `redesign-run-execution-view`: `RunStatusBreakdown` (a color-coded segmented bar + pass-rate headline + legend, `apps/web/src/components/RunStatusBreakdown.tsx`) renders `GET /runs/{key}/summary` on RunPage. The `error`-status question below is resolved as part of this: **no new status** — JUnit-XML's `<error>` element continues mapping to the existing `blocked` status (`internal/junitxml/parser.go`'s `verdictOf`), rather than adding a 7th value to `pending/pass/failed/skipped/blocked/retest`. Revisit only if real usage shows the harness-error-vs-assertion-failure distinction is needed.
   - **Suite-run linkage — shipped** (`link-runs-to-suite`, #75): a run now records the suite it was created from (`Run.suiteKey`, nullable), unblocking suite-level aggregation below.
   - **Suite-level status chart across completed runs — backend shipped, UI not started.** The server-side aggregation this line originally called for already exists: `SuiteRepo.Trend` / `GET /suites/{key}/trend` (`add-suite-pass-rate-trend`) returns each closed run's full status breakdown (`domain.SuiteTrendPoint.Counts`), not just a pass rate. The gap is UI-only: `SuitePassRateTrend.tsx` (the Stability card on `SuiteDetailPage.tsx`) deliberately collapses that breakdown to a single pass-rate line today — a real segmented/stacked-per-run chart would need a new or reworked component, no new backend work.
+- `add-run-configurations` — **shipped**: an optional free-text `Configuration` field on `Run` (a browser/OS/device axis, same spirit as the existing free-text `Platform`/`Tags` fields on cases, deliberately not a managed taxonomy), plus `GET /plans/{planKey}/coverage-matrix` pivoting a Test Plan's runs into a case × configuration grid, and a "Coverage Matrix" section on the Test Plan detail page.
+- `add-unit-test-inventory` — **shipped**: a lean `unit-test-inventory` capability, deliberately separate from the curated Suite/Case/Run model, for importing a project's *native* JUnit XML directly (no TestPulse plugin, no hand-authored `TestCase` per test) — auto-creates/updates a per-test identity plus a bounded result history, giving high-churn auto-discovered unit tests pass/fail trend visibility.
 
 ## v0.4 — Connected: "it meets your tools where they are"
 
