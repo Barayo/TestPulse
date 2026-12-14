@@ -238,6 +238,19 @@ func TestScenario_GetAndDeleteAttachment(t *testing.T) {
 	call(t, h, "GET", "/api/v1/attachments/"+attachmentID, nil, 404, &errBody)
 }
 
+// TestScenario_MalformedAttachmentIDReturnsBadRequest covers #236: a
+// malformed (non-UUID) path parameter used to reach pgx, which correctly
+// rejected it with "invalid input syntax for type uuid", but that error
+// fell through respond()'s default case to a 500 — nothing leaked to the
+// client, but the status code was wrong (a robustness gap, not a security
+// bug, per Luis's security audit).
+func TestScenario_MalformedAttachmentIDReturnsBadRequest(t *testing.T) {
+	h := apiServer(t)
+
+	var errBody jmap
+	call(t, h, "GET", "/api/v1/attachments/not-a-uuid", nil, 400, &errBody)
+}
+
 func TestScenario_DeleteAttachmentRequiresRunRecordResultPermission(t *testing.T) {
 	handler, _ := apiServerWithAdmin(t, "admin@example.com", "correcthorse")
 	admin := loginCookie(t, handler, "admin@example.com", "correcthorse")

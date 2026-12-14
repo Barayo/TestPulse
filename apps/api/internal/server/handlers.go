@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 
 	"github.com/Barayo/TestPulse/apps/api/internal/domain"
 	"github.com/Barayo/TestPulse/apps/api/internal/service"
@@ -209,7 +210,13 @@ func (h *api) respond(w http.ResponseWriter, status int, v any, err error) {
 		var uerr *service.UnauthorizedError
 		var ferr *service.ForbiddenError
 		var cerr *service.ConflictError
+		var pgErr *pgconn.PgError
 		switch {
+		// A malformed (non-UUID) path parameter reaches pgx unvalidated and
+		// comes back as invalid_text_representation (22P02) — a caller
+		// input-shape error, not a server fault (#236).
+		case errors.As(err, &pgErr) && pgErr.Code == "22P02":
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid id"})
 		case errors.As(err, &verr):
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 		case errors.As(err, &uerr):
