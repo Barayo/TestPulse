@@ -540,7 +540,7 @@ export function ActivityPanel({ entries }: { entries: AuditEntry[] }) {
               <span className="min-w-0 flex-1 truncate">
                 <span className="font-semibold text-foreground">{e.actorName}</span>{' '}
                 <span className="text-muted-foreground">
-                  {e.action} {e.entityType} {e.entityId}
+                  {e.action} {e.entityType} {e.entityName ?? e.entityId}
                 </span>
               </span>
               <span className="shrink-0 text-xs text-muted-foreground">{timeAgo(e.occurredAt)}</span>

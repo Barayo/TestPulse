@@ -1,7 +1,51 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { FoldersPanel, SuitesPanel, RunsPanel, ReleasesPanel } from './ProjectLandingPanels'
+import { FoldersPanel, SuitesPanel, RunsPanel, ReleasesPanel, ActivityPanel } from './ProjectLandingPanels'
+
+describe('ActivityPanel', () => {
+  it('shows the resolved entity name instead of a raw UUID (regression: #232)', () => {
+    render(
+      <ActivityPanel
+        entries={[
+          {
+            id: 'a1',
+            actorKind: 'user',
+            actorId: 'u1',
+            actorName: 'admin@example.com',
+            action: 'edit',
+            entityType: 'case',
+            entityId: '9bad67c7-954c-4508-8447-acc731fd2a7e',
+            entityName: 'SP-41',
+            occurredAt: '2026-01-01T00:00:00Z',
+          },
+        ]}
+      />,
+    )
+    expect(screen.getByText(/SP-41/)).toBeInTheDocument()
+    expect(screen.queryByText(/9bad67c7/)).not.toBeInTheDocument()
+  })
+
+  it('falls back to the raw id when the entity has no resolved name (e.g. deleted)', () => {
+    render(
+      <ActivityPanel
+        entries={[
+          {
+            id: 'a1',
+            actorKind: 'user',
+            actorId: 'u1',
+            actorName: 'admin@example.com',
+            action: 'delete',
+            entityType: 'case',
+            entityId: '9bad67c7-954c-4508-8447-acc731fd2a7e',
+            occurredAt: '2026-01-01T00:00:00Z',
+          },
+        ]}
+      />,
+    )
+    expect(screen.getByText(/9bad67c7-954c-4508-8447-acc731fd2a7e/)).toBeInTheDocument()
+  })
+})
 
 describe('FoldersPanel', () => {
   it('shows top folders with their case count, a magnitude bar, and a link to the rest', () => {

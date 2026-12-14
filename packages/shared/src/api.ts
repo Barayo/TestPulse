@@ -3900,6 +3900,8 @@ export interface components {
             action: string;
             entityType: string;
             entityId: string;
+            /** @description The entity's human-readable key/name, resolved at read time (project-activity-feed). Omitted if the entity has since been deleted, or its type has no name/key to resolve. */
+            entityName?: string;
             /** @description The entity's owning project, resolved at write time (project-activity-feed). Omitted for entity types with no owning project (user, team, role, instance_settings, api_token), and for entries recorded before this field existed (no backfill). */
             projectId?: string;
             /** Format: date-time */

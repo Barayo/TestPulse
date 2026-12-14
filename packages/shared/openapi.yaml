@@ -5266,6 +5266,12 @@ components:
         action: { type: string }
         entityType: { type: string }
         entityId: { type: string }
+        entityName:
+          type: string
+          description: >-
+            The entity's human-readable key/name, resolved at read time
+            (project-activity-feed). Omitted if the entity has since been
+            deleted, or its type has no name/key to resolve.
         projectId:
           type: string
           description: >-

@@ -1755,6 +1755,13 @@ type AuditEntry struct {
 	Action     string    `json:"action"`
 	EntityType string    `json:"entityType"`
 	EntityID   string    `json:"entityId"`
+	// EntityName is the entity's human-readable key/name, resolved at read
+	// time rather than denormalized at write time like ActorName above
+	// (project-activity-feed, #232) — a read-time join also resolves
+	// already-existing historical entries, not just ones written from now
+	// on. Empty if the entity has since been deleted, or its type has no
+	// name/key to resolve (AuditRepo.attachEntityNames).
+	EntityName string `json:"entityName,omitempty"`
 	// ProjectID is the entity's owning project (project-activity-feed),
 	// resolved automatically at write time. Empty for entity types with
 	// no owning project (user, team, role, instance_settings, api_token).
