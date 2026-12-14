@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { api } from '@/lib/api'
@@ -52,6 +52,8 @@ export default function CreateCasePage() {
   const [customFieldValues, setCustomFieldValues] = useState<Record<string, string>>({})
   const [createError, setCreateError] = useState<string | undefined>(undefined)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [titleInvalid, setTitleInvalid] = useState(false)
+  const titleInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     if (!projectKey) return
@@ -88,7 +90,13 @@ export default function CreateCasePage() {
   ])
 
   async function submitCreate() {
-    if (!title.trim() || !projectKey || isSubmitting) return
+    if (isSubmitting) return
+    if (!title.trim()) {
+      setTitleInvalid(true)
+      titleInputRef.current?.focus()
+      return
+    }
+    if (!projectKey) return
     setIsSubmitting(true)
     setCreateError(undefined)
     try {
@@ -124,21 +132,29 @@ export default function CreateCasePage() {
     <div className="space-y-4">
       <Breadcrumbs segments={breadcrumbSegments} />
 
-      <div className="flex items-center gap-3 border-b pb-4">
-        <Link
-          to={`/projects/${projectKey}/library/${(targetFolder ?? root)?.id ?? ''}`}
-          aria-label={t('CreateCasePage.backToFolder', { folderName })}
-          className="text-2xl leading-none text-primary hover:text-primary/70"
-        >
-          ←
-        </Link>
-        <input
-          aria-label={t('CreateCasePage.titleFieldLabel')}
-          placeholder={t('CreateCasePage.titlePlaceholder')}
-          className="tp-heading w-full min-w-0 border-b border-transparent bg-transparent text-2xl outline-none focus-visible:border-ring"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-        />
+      <div className="space-y-1.5 border-b pb-4">
+        <div className="flex items-center gap-3">
+          <Link
+            to={`/projects/${projectKey}/library/${(targetFolder ?? root)?.id ?? ''}`}
+            aria-label={t('CreateCasePage.backToFolder', { folderName })}
+            className="text-2xl leading-none text-primary hover:text-primary/70"
+          >
+            ←
+          </Link>
+          <input
+            ref={titleInputRef}
+            aria-label={t('CreateCasePage.titleFieldLabel')}
+            aria-invalid={titleInvalid}
+            placeholder={t('CreateCasePage.titlePlaceholder')}
+            className={`tp-heading w-full min-w-0 border-b bg-transparent text-2xl outline-none focus-visible:border-ring ${titleInvalid ? 'border-destructive' : 'border-transparent'}`}
+            value={title}
+            onChange={(e) => {
+              setTitle(e.target.value)
+              if (e.target.value.trim()) setTitleInvalid(false)
+            }}
+          />
+        </div>
+        {titleInvalid && <p role="alert" className="pl-9 text-sm text-destructive">{t('CreateCasePage.titleRequiredError')}</p>}
       </div>
 
       <div className="grid grid-cols-1 gap-7 md:grid-cols-[1fr_320px]">
@@ -162,7 +178,7 @@ export default function CreateCasePage() {
             <Button variant="outline" asChild>
               <Link to={`/projects/${projectKey}/library/${(targetFolder ?? root)?.id ?? ''}`}>{t('CreateCasePage.cancel')}</Link>
             </Button>
-            <Button disabled={!title.trim() || !canCreate || isSubmitting} onClick={() => void submitCreate()}>
+            <Button disabled={!canCreate || isSubmitting} onClick={() => void submitCreate()}>
               {t('CreateCasePage.createTestCase')}
             </Button>
           </div>

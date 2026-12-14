@@ -216,6 +216,7 @@
   "CreateCasePage.testTypePlaceholder": "e.g. unit, e2e",
   "CreateCasePage.titleFieldLabel": "Title",
   "CreateCasePage.titlePlaceholder": "e.g. Login with valid credentials",
+  "CreateCasePage.titleRequiredError": "Title is required",
   "CustomFieldsCard.actionsForField": "Actions for {{name}}",
   "CustomFieldsCard.actionsForOption": "Actions for option {{value}}",
   "CustomFieldsCard.addOptionPlaceholder": "Add option…",

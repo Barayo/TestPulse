@@ -75,11 +75,30 @@ describe('CreateCasePage', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('does not allow creating without a title', async () => {
+  it('clicking Create with an empty title shows a validation message and focuses the field, without submitting (regression: silently did nothing)', async () => {
     mockCreateAPI()
     renderCreate()
-    await screen.findByRole('textbox', { name: /title/i })
-    expect(screen.getByRole('button', { name: /create test case/i })).toBeDisabled()
+    const title = await screen.findByRole('textbox', { name: /title/i })
+
+    await userEvent.click(screen.getByRole('button', { name: /create test case/i }))
+
+    expect(mockPOST).not.toHaveBeenCalled()
+    expect(screen.getByText(/title is required/i)).toBeInTheDocument()
+    expect(title).toHaveFocus()
+    expect(title).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('clears the title validation message once the user starts typing', async () => {
+    mockCreateAPI()
+    renderCreate()
+    const title = await screen.findByRole('textbox', { name: /title/i })
+    await userEvent.click(screen.getByRole('button', { name: /create test case/i }))
+    expect(screen.getByText(/title is required/i)).toBeInTheDocument()
+
+    await userEvent.type(title, 'A')
+
+    expect(screen.queryByText(/title is required/i)).not.toBeInTheDocument()
+    expect(title).toHaveAttribute('aria-invalid', 'false')
   })
 
   it('creates the case with the folderId from the query param and navigates to its detail page', async () => {
