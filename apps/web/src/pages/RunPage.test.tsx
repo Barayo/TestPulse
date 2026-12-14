@@ -399,6 +399,20 @@ describe('Suite linkage and metadata (rework-run-detail-ux)', () => {
     await screen.findByText('Login works')
     expect(screen.getByText(new RegExp(new Date('2026-07-24T00:00:00Z').toLocaleDateString()))).toBeInTheDocument()
   })
+
+  it('shows the run configuration label when one was set at creation (#230)', async () => {
+    mockRunAPI([pendingItem], undefined, { ...run, suiteKey: null, configuration: 'Firefox' })
+    renderRun()
+    await screen.findByText('Login works')
+    expect(screen.getByText(/configuration:\s*firefox/i)).toBeInTheDocument()
+  })
+
+  it('shows no configuration label for a run created without one', async () => {
+    mockRunAPI([pendingItem], undefined, { ...run, suiteKey: null, configuration: null })
+    renderRun()
+    await screen.findByText('Login works')
+    expect(screen.queryByText(/configuration/i)).not.toBeInTheDocument()
+  })
 })
 
 describe('Compare to previous run (add-run-comparison-view)', () => {

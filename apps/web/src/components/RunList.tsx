@@ -34,6 +34,11 @@ export function RunRowContent({ run }: { run: Run }) {
   return (
     <>
       <span className="min-w-0 flex-1 truncate font-medium">{run.name}</span>
+      {run.configuration && (
+        <Badge variant="outline" className="shrink-0 text-xs">
+          {run.configuration}
+        </Badge>
+      )}
       <span className="w-20 shrink-0">
         {run.passRate === null || run.passRate === undefined ? (
           <span className="text-xs text-muted-foreground">{t('RunList.notRunYet')}</span>

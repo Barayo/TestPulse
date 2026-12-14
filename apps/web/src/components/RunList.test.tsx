@@ -34,6 +34,16 @@ describe('RunRow', () => {
     expect(screen.getByText('not run yet')).toBeInTheDocument()
   })
 
+  it('shows the run configuration label when one was set at creation (#230)', () => {
+    renderWithRouter(<RunRow run={{ ...baseRun, passRate: 75, configuration: 'Firefox' }} />)
+    expect(screen.getByText('Firefox')).toBeInTheDocument()
+  })
+
+  it('shows no configuration label for a run created without one', () => {
+    renderWithRouter(<RunRow run={{ ...baseRun, passRate: 75, configuration: null }} />)
+    expect(screen.queryByText('Firefox')).not.toBeInTheDocument()
+  })
+
   it('offers a "Compare…" action for a closed run, navigating with a seedRunKey', async () => {
     const { default: userEvent } = await import('@testing-library/user-event')
     const { MemoryRouter, Route, Routes, useParams } = await import('react-router')

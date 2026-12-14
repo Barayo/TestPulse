@@ -1378,6 +1378,7 @@
   "RunPage.closingButton": "Closing…",
   "RunPage.compareButton": "Compare…",
   "RunPage.compareToPreviousRunLink": "Compare to previous run",
+  "RunPage.configurationPrefix": "Configuration:",
   "RunPage.createdPrefix": "Created",
   "RunPage.deleteRunButton": "Delete run",
   "RunPage.deleteRunConfirmPlural": "Permanently removes this run and its {{count}} recorded results. This cannot be undone.",

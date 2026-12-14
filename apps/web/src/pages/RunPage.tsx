@@ -785,6 +785,12 @@ export default function RunPage() {
               )}
               <span aria-hidden="true">&middot;</span>
               <span>{t('RunPage.createdPrefix')} {new Date(run.createdAt).toLocaleDateString()}</span>
+              {run.configuration && (
+                <>
+                  <span aria-hidden="true">&middot;</span>
+                  <span>{t('RunPage.configurationPrefix')} {run.configuration}</span>
+                </>
+              )}
               {priorRunKey && (
                 <>
                   <span aria-hidden="true">&middot;</span>
