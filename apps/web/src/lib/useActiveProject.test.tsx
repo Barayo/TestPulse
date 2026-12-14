@@ -52,6 +52,18 @@ describe('useActiveProjectId', () => {
     await waitFor(() => expect(result.current).toBe('p1'))
   })
 
+  it('resolves on the run-comparison route (/runs/compare/:runKeyA/:runKeyB), not mistaking "compare" for a run key (#235)', async () => {
+    mockGET.mockResolvedValue({ data: { projectKey: 'p1' }, response: { ok: true } })
+    const { result } = renderHook(() => useActiveProjectId(), {
+      wrapper: wrapper('/runs/compare/SP-R52/SP-R51', '/runs/compare/:runKeyA/:runKeyB'),
+    })
+    await waitFor(() => expect(result.current).toBe('p1'))
+    expect(mockGET).toHaveBeenCalledWith(
+      '/api/v1/runs/{runKey}',
+      expect.objectContaining({ params: { path: { runKey: 'SP-R52' } } }),
+    )
+  })
+
   it('returns undefined on an unrelated route', () => {
     const { result } = renderHook(() => useActiveProjectId(), {
       wrapper: wrapper('/settings/people', '/settings/people'),
