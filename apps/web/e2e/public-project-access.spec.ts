@@ -470,7 +470,12 @@ test.describe('Requirement: A signed-in non-member reads a public project exactl
     // Signed in — must not show the anonymous-viewer banner (that's for
     // visitors with no account at all) or a redundant "Log in" link.
     await expect(nonMemberPage.getByText(/viewing this without an account/i)).toHaveCount(0)
-    await expect(nonMemberPage.getByText(projectKey)).toBeVisible()
+    // Scoped to the breadcrumb's own "{key} · project overview" text
+    // (project-activity-feed, #232) — a bare getByText(projectKey) now also
+    // matches the Activity panel's resolved entries ("create project
+    // NMR1X", "create case NMR1X-1"), which render the project/case key
+    // too, so it's no longer unique on this page.
+    await expect(nonMemberPage.getByText(`${projectKey} · project overview`)).toBeVisible()
 
     await nonMemberPage.goto(`/projects/${projectKey}/library`)
     await expect(nonMemberPage.getByText('Non-member read case')).toBeVisible()
