@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { Grid3x3Icon } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { dotClass } from '@/components/StatusBadge'
+import { dotClass, StatusBadge } from '@/components/StatusBadge'
 import type { components } from '@testpulse/shared/api'
 
 type CoverageMatrix = components['schemas']['CoverageMatrix']
@@ -87,8 +87,7 @@ export function CoverageMatrixSection({ matrix }: { matrix: CoverageMatrix }) {
                           to={`/runs/${config.runKey}/items/${c.caseKey}`}
                           className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 hover:bg-accent"
                         >
-                          <span className={`size-2 rounded-full ${dotClass[cell.status]}`} aria-hidden="true" />
-                          <span className="tp-label">{cell.status}</span>
+                          <StatusBadge status={cell.status} />
                         </Link>
                       ) : (
                         <span className="text-muted-foreground" title={t('CoverageMatrix.gapCellTitle')}>
