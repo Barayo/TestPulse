@@ -61,7 +61,7 @@ export function CoverageMatrixSection({ matrix }: { matrix: CoverageMatrix }) {
       <CardContent className="overflow-x-auto p-0">
         <table className="w-full border-collapse text-sm">
           <thead>
-            <tr className="bg-muted/70">
+            <tr className="bg-muted">
               <th className="sticky left-0 z-10 border-b bg-muted px-3 py-2 text-left font-semibold whitespace-nowrap">
                 {t('CoverageMatrix.caseColumnHeader')}
               </th>
@@ -76,8 +76,10 @@ export function CoverageMatrixSection({ matrix }: { matrix: CoverageMatrix }) {
           </thead>
           <tbody>
             {matrix.cases.map((c) => (
-              <tr key={c.caseKey} className="hover:bg-muted/50 last:[&_td]:border-b-0">
-                <td className="sticky left-0 z-10 border-b bg-muted px-3 py-2 font-medium whitespace-nowrap">{c.title}</td>
+              <tr key={c.caseKey} className="group hover:bg-muted/50 last:[&_td]:border-b-0">
+                <td className="sticky left-0 z-10 border-b bg-card px-3 py-2 font-medium whitespace-nowrap group-hover:bg-muted/50">
+                  {c.title}
+                </td>
                 {matrix.configurations.map((config) => {
                   const cell = c.cells[config.runKey]
                   return (

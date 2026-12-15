@@ -35,4 +35,23 @@ describe('CoverageMatrixSection', () => {
     expect(cellLink.querySelector('[data-dot]')).toBeInTheDocument()
     expect(container.querySelectorAll('[data-dot]')).toHaveLength(1)
   })
+
+  it('fills the sticky case column with the same opaque color as the rest of the row, not a visibly different one (regression: #234, read as two panels)', () => {
+    renderMatrix(matrix)
+    const stickyCell = screen.getByText('Login works')
+    expect(stickyCell).toHaveClass('bg-card')
+    expect(stickyCell).not.toHaveClass('bg-muted')
+    // Participates in the row's hover tint itself (Pepe's mock) — a flat
+    // bg-card on the sticky cell alone would otherwise block the row's own
+    // hover:bg-muted/50 from ever showing through it.
+    expect(stickyCell).toHaveClass('group-hover:bg-muted/50')
+    expect(stickyCell.closest('tr')).toHaveClass('group')
+  })
+
+  it('gives the header row one flat opaque tone, not a partially-transparent one that could read as a different gray than the sticky header cell', () => {
+    const { container } = renderMatrix(matrix)
+    const headerRow = container.querySelector('thead tr')
+    expect(headerRow).toHaveClass('bg-muted')
+    expect(headerRow).not.toHaveClass('bg-muted/70')
+  })
 })
