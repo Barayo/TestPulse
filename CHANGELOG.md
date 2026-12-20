@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   (`TESTPULSE_FORGOT_PASSWORD_EMAIL_RATE_LIMIT_PER_10MIN`/`_BURST`,
   default 3/1) — tripping it no-ops silently, matching the endpoint's
   existing enumeration-safety guarantee rather than returning `429`. (#273)
+- Resolved 1 critical Dependabot alert: bumped `vite` 8.3.5 → 8.4.4,
+  past the dev-server remote-code-execution advisory's first-patched
+  version (8.3.7). (#276)
 
 ### Fixed
 
