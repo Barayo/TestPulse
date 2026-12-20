@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-20
+
 ### Security
 
 - `/auth/forgot-password` was only rate-limited per client IP; a
@@ -80,7 +82,8 @@ flaky-case detection), an MCP server for AI agents, a Jira connector, and
 structural migration importers from TestRail, Qase, Zephyr Scale, Kiwi
 TCMS, Xray, and Tuskr.
 
-[Unreleased]: https://github.com/Barayo/TestPulse/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/Barayo/TestPulse/compare/v1.0.3...HEAD
+[1.0.3]: https://github.com/Barayo/TestPulse/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/Barayo/TestPulse/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/Barayo/TestPulse/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Barayo/TestPulse/releases/tag/v1.0.0
