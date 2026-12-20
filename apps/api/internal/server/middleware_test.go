@@ -20,7 +20,7 @@ func apiServerWithLogger(t *testing.T, logger *slog.Logger) http.Handler {
 	pool := testutil.Pool(t, "server")
 	svc := service.New(store.New(pool))
 	cookie := testutil.AuthCookie(t, svc)
-	return authInjectingHandler{inner: server.New(logger, ok{}, svc, 5, 5, nil, true), cookie: cookie}
+	return authInjectingHandler{inner: server.New(logger, ok{}, svc, 5, 5, 600, 50, nil, true), cookie: cookie}
 }
 
 func TestScenario_ErrorResponseIsLoggedWithRequestID(t *testing.T) {

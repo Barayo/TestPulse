@@ -201,6 +201,12 @@ type api struct {
 	// (re)build an OIDCAuthenticator when SSO settings are saved.
 	publicURL     string
 	encryptionKey string
+	// forgotPasswordEmailLimiter throttles /auth/forgot-password per
+	// normalized recipient email, independent of the per-IP
+	// forgotPasswordLimiter chi middleware in mountAuth (#273) — checked
+	// directly in h.forgotPassword since its key (the request body's
+	// email) isn't available at chi-middleware time.
+	forgotPasswordEmailLimiter *loginRateLimiter
 }
 
 // respond writes v as JSON, mapping domain errors to status codes.

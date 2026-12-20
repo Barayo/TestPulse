@@ -22,7 +22,7 @@ func (s stubReadiness) Ready(context.Context) error { return s.err }
 
 func newTestServer(readyErr error) http.Handler {
 	logger := slog.New(slog.DiscardHandler)
-	return New(logger, stubReadiness{err: readyErr}, nil, 5, 5, nil, true)
+	return New(logger, stubReadiness{err: readyErr}, nil, 5, 5, 600, 50, nil, true)
 }
 
 // /mcp is gated by the mcpEnabled param (add-mcp-server design.md:
@@ -33,7 +33,7 @@ func newTestServer(readyErr error) http.Handler {
 // fallback, same as any other unmounted path.
 func TestMCPMountedWhenEnabled(t *testing.T) {
 	svc := service.New(store.New(testutil.Pool(t, "server_mcp_enabled")))
-	h := New(slog.New(slog.DiscardHandler), stubReadiness{err: nil}, svc, 5, 5, nil, true)
+	h := New(slog.New(slog.DiscardHandler), stubReadiness{err: nil}, svc, 5, 5, 600, 50, nil, true)
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest(http.MethodPost, "/mcp", strings.NewReader("{}"))
 	req.Header.Set("Content-Type", "application/json")
@@ -48,7 +48,7 @@ func TestMCPMountedWhenEnabled(t *testing.T) {
 
 func TestMCPNotMountedWhenDisabled(t *testing.T) {
 	svc := service.New(store.New(testutil.Pool(t, "server_mcp_disabled")))
-	h := New(slog.New(slog.DiscardHandler), stubReadiness{err: nil}, svc, 5, 5, nil, false)
+	h := New(slog.New(slog.DiscardHandler), stubReadiness{err: nil}, svc, 5, 5, 600, 50, nil, false)
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest(http.MethodPost, "/mcp", strings.NewReader("{}"))
 	req.Header.Set("Content-Type", "application/json")
@@ -170,7 +170,7 @@ func TestMetaEndpoint(t *testing.T) {
 	// so this needs a real service backed by the test database, unlike the
 	// liveness/readiness tests above.
 	svc := service.New(store.New(testutil.Pool(t, "server_meta")))
-	h := New(slog.New(slog.DiscardHandler), stubReadiness{err: nil}, svc, 5, 5, nil, true)
+	h := New(slog.New(slog.DiscardHandler), stubReadiness{err: nil}, svc, 5, 5, 600, 50, nil, true)
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/meta", nil))
 	if rec.Code != http.StatusOK {
@@ -184,7 +184,7 @@ func TestMetaEndpoint(t *testing.T) {
 func TestMetaSetupRequiredReflectsInstanceState(t *testing.T) {
 	pool := testutil.Pool(t, "server_meta")
 	svc := service.New(store.New(pool))
-	h := New(slog.New(slog.DiscardHandler), stubReadiness{err: nil}, svc, 5, 5, nil, true)
+	h := New(slog.New(slog.DiscardHandler), stubReadiness{err: nil}, svc, 5, 5, 600, 50, nil, true)
 
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/meta", nil))
@@ -221,7 +221,7 @@ func TestMetaMCPEnabledReflectsServerConfig(t *testing.T) {
 	pool := testutil.Pool(t, "server_meta")
 
 	svc := service.New(store.New(pool))
-	hEnabled := New(slog.New(slog.DiscardHandler), stubReadiness{err: nil}, svc, 5, 5, nil, true)
+	hEnabled := New(slog.New(slog.DiscardHandler), stubReadiness{err: nil}, svc, 5, 5, 600, 50, nil, true)
 	rec := httptest.NewRecorder()
 	hEnabled.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/meta", nil))
 	var meta map[string]any
@@ -232,7 +232,7 @@ func TestMetaMCPEnabledReflectsServerConfig(t *testing.T) {
 		t.Errorf("mcpEnabled = %v with mcpEnabled=true, want true", meta["mcpEnabled"])
 	}
 
-	hDisabled := New(slog.New(slog.DiscardHandler), stubReadiness{err: nil}, svc, 5, 5, nil, false)
+	hDisabled := New(slog.New(slog.DiscardHandler), stubReadiness{err: nil}, svc, 5, 5, 600, 50, nil, false)
 	rec = httptest.NewRecorder()
 	hDisabled.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/meta", nil))
 	meta = nil
@@ -251,7 +251,7 @@ func TestMetaMCPEnabledReflectsServerConfig(t *testing.T) {
 func TestMetaColorThemeDefaultsToTealAndCarriesCustomPaletteWhenActive(t *testing.T) {
 	pool := testutil.Pool(t, "server_meta")
 	svc := service.New(store.New(pool))
-	h := New(slog.New(slog.DiscardHandler), stubReadiness{err: nil}, svc, 5, 5, nil, true)
+	h := New(slog.New(slog.DiscardHandler), stubReadiness{err: nil}, svc, 5, 5, 600, 50, nil, true)
 
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/meta", nil))

@@ -119,7 +119,7 @@ func run() error {
 
 	srv := &http.Server{
 		Addr:              cfg.Addr,
-		Handler:           server.New(logger, db.NewHealth(pool), svc, cfg.LoginRateLimitPerMinute, cfg.LoginRateLimitBurst, sso, cfg.MCPEnabled),
+		Handler:           server.New(logger, db.NewHealth(pool), svc, cfg.LoginRateLimitPerMinute, cfg.LoginRateLimitBurst, cfg.ForgotPasswordEmailRateLimitPer10Min, cfg.ForgotPasswordEmailRateLimitBurst, sso, cfg.MCPEnabled),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 

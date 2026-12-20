@@ -3,6 +3,7 @@ package server
 import (
 	"net"
 	"net/http"
+	"strings"
 	"sync"
 	"time"
 
@@ -98,4 +99,15 @@ func clientIP(r *http.Request) string {
 		return r.RemoteAddr
 	}
 	return host
+}
+
+// normalizeEmailKey is the per-recipient-email rate limiter's key (#273)
+// — lowercase + trim, so two requests differing only in case or
+// surrounding whitespace share one bucket and can't evade the limiter by
+// varying either. This is a new normalization step for this limiter
+// only: store.Users.GetByEmailWithHash does a case-sensitive exact match
+// with none at all, so this does not change — and must not be read as
+// changing — how an actual account lookup matches an email.
+func normalizeEmailKey(email string) string {
+	return strings.ToLower(strings.TrimSpace(email))
 }

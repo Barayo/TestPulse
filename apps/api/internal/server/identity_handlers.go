@@ -24,7 +24,13 @@ import (
 // succession (the E2E suite, single worker) needs a higher ceiling; that's
 // set via TESTPULSE_LOGIN_RATE_LIMIT_PER_MINUTE/_BURST in CI rather than
 // weakening the production default.
-func mountAuth(r chi.Router, h *api, perMinute float64, burst int) {
+//
+// emailPer10Min/emailBurst come from
+// config.Config.ForgotPasswordEmailRateLimitPer10Min/Burst — a second,
+// independent throttle on forgot-password keyed on the target recipient
+// email rather than the caller's IP (#273), so a distributed sender can't
+// flood one victim's inbox just by spreading requests across many IPs.
+func mountAuth(r chi.Router, h *api, perMinute float64, burst int, emailPer10Min float64, emailBurst int) {
 	// login/forgot-password/reset-password each only ever carry an
 	// email/password pair, so they get the tight unauthenticatedMaxBodyBytes
 	// ceiling (#164) rather than the generous default applied to the rest
@@ -43,6 +49,11 @@ func mountAuth(r chi.Router, h *api, perMinute float64, burst int) {
 	// limiter at the same shape rather than sharing login's bucket
 	// (add-forgot-password design.md).
 	forgotPasswordLimiter := newLoginRateLimiter(rate.Limit(perMinute/60), burst)
+	// Per-recipient-email throttle (#273) — not chi middleware, since its
+	// key (the request body's email) isn't available until after decode;
+	// checked directly in h.forgotPassword instead. 10 minutes = 600
+	// seconds for the rate.Limit conversion.
+	h.forgotPasswordEmailLimiter = newLoginRateLimiter(rate.Limit(emailPer10Min/600), emailBurst)
 	r.With(tinyBody, forgotPasswordLimiter.middleware).Post("/auth/forgot-password", h.forgotPassword)
 	r.With(tinyBody).Post("/auth/reset-password", h.resetPassword)
 
@@ -154,14 +165,25 @@ type forgotPasswordInput struct {
 }
 
 // forgotPassword always responds 200 regardless of outcome — unknown
-// email, deactivated account, or SMTP not configured all look identical to
-// the caller (design.md's enumeration-resistance decision). A genuine
-// unexpected error (e.g. the database) is logged server-side rather than
-// surfaced, since the response can't reveal anything about it either.
+// email, deactivated account, SMTP not configured, or the per-recipient-
+// email throttle below all look identical to the caller (design.md's
+// enumeration-resistance decision). A genuine unexpected error (e.g. the
+// database) is logged server-side rather than surfaced, since the
+// response can't reveal anything about it either.
 func (h *api) forgotPassword(w http.ResponseWriter, r *http.Request) {
 	in, err := decode[forgotPasswordInput](r)
 	if err != nil {
 		badBody(h, w)
+		return
+	}
+	// Per-recipient-email throttle (#273), independent of and in addition
+	// to the per-IP forgotPasswordLimiter chi middleware already guarding
+	// this route. Consumed unconditionally, before any account lookup —
+	// this is what lets a tripped bucket stay indistinguishable from "no
+	// such account" below, rather than becoming its own enumeration
+	// signal (design.md's Decisions).
+	if !h.forgotPasswordEmailLimiter.allow(normalizeEmailKey(in.Email)) {
+		w.WriteHeader(http.StatusOK)
 		return
 	}
 	if err := h.svc.ForgotPassword(r.Context(), in.Email); err != nil {

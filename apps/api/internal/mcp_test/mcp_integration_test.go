@@ -34,7 +34,7 @@ func (stubReady) Ready(context.Context) error { return nil }
 func testMCPServer(t *testing.T) (*httptest.Server, *service.Service) {
 	t.Helper()
 	svc := service.New(store.New(testutil.Pool(t, "mcp_integration")))
-	h := server.New(slog.New(slog.DiscardHandler), stubReady{}, svc, 1000, 1000, nil, true)
+	h := server.New(slog.New(slog.DiscardHandler), stubReady{}, svc, 1000, 1000, 600, 50, nil, true)
 	ts := httptest.NewServer(h)
 	t.Cleanup(ts.Close)
 	return ts, svc

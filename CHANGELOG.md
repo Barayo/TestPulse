@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+
+- `/auth/forgot-password` was only rate-limited per client IP; a
+  distributed sender (many source IPs) could still flood one recipient's
+  inbox with reset emails, costing real SMTP-provider quota once self-
+  service recovery is actually configured. Added a second, independent
+  throttle keyed on the normalized recipient email
+  (`TESTPULSE_FORGOT_PASSWORD_EMAIL_RATE_LIMIT_PER_10MIN`/`_BURST`,
+  default 3/1) — tripping it no-ops silently, matching the endpoint's
+  existing enumeration-safety guarantee rather than returning `429`. (#273)
+
 ### Fixed
 
 - Double-clicking "Create test case" silently created a duplicate case; the

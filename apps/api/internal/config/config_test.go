@@ -199,6 +199,64 @@ func TestLoadInvalidLoginRateLimitBurstNamesVariable(t *testing.T) {
 	}
 }
 
+func TestLoadForgotPasswordEmailRateLimitDefaults(t *testing.T) {
+	cfg, err := Load(envStub(map[string]string{
+		"TESTPULSE_DATABASE_URL": "postgres://localhost/testpulse",
+	}))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if cfg.ForgotPasswordEmailRateLimitPer10Min != 3 {
+		t.Errorf("ForgotPasswordEmailRateLimitPer10Min = %v, want 3", cfg.ForgotPasswordEmailRateLimitPer10Min)
+	}
+	if cfg.ForgotPasswordEmailRateLimitBurst != 1 {
+		t.Errorf("ForgotPasswordEmailRateLimitBurst = %v, want 1", cfg.ForgotPasswordEmailRateLimitBurst)
+	}
+}
+
+func TestLoadForgotPasswordEmailRateLimitOverrides(t *testing.T) {
+	cfg, err := Load(envStub(map[string]string{
+		"TESTPULSE_DATABASE_URL":                               "postgres://localhost/testpulse",
+		"TESTPULSE_FORGOT_PASSWORD_EMAIL_RATE_LIMIT_PER_10MIN": "10",
+		"TESTPULSE_FORGOT_PASSWORD_EMAIL_RATE_LIMIT_BURST":     "2",
+	}))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if cfg.ForgotPasswordEmailRateLimitPer10Min != 10 {
+		t.Errorf("ForgotPasswordEmailRateLimitPer10Min = %v, want 10", cfg.ForgotPasswordEmailRateLimitPer10Min)
+	}
+	if cfg.ForgotPasswordEmailRateLimitBurst != 2 {
+		t.Errorf("ForgotPasswordEmailRateLimitBurst = %v, want 2", cfg.ForgotPasswordEmailRateLimitBurst)
+	}
+}
+
+func TestLoadInvalidForgotPasswordEmailRateLimitPer10MinNamesVariable(t *testing.T) {
+	_, err := Load(envStub(map[string]string{
+		"TESTPULSE_DATABASE_URL":                               "postgres://localhost/testpulse",
+		"TESTPULSE_FORGOT_PASSWORD_EMAIL_RATE_LIMIT_PER_10MIN": "not-a-number",
+	}))
+	if err == nil {
+		t.Fatal("expected error for invalid TESTPULSE_FORGOT_PASSWORD_EMAIL_RATE_LIMIT_PER_10MIN")
+	}
+	if !strings.Contains(err.Error(), "TESTPULSE_FORGOT_PASSWORD_EMAIL_RATE_LIMIT_PER_10MIN") {
+		t.Errorf("error %q does not name the invalid variable", err)
+	}
+}
+
+func TestLoadInvalidForgotPasswordEmailRateLimitBurstNamesVariable(t *testing.T) {
+	_, err := Load(envStub(map[string]string{
+		"TESTPULSE_DATABASE_URL":                           "postgres://localhost/testpulse",
+		"TESTPULSE_FORGOT_PASSWORD_EMAIL_RATE_LIMIT_BURST": "not-a-number",
+	}))
+	if err == nil {
+		t.Fatal("expected error for invalid TESTPULSE_FORGOT_PASSWORD_EMAIL_RATE_LIMIT_BURST")
+	}
+	if !strings.Contains(err.Error(), "TESTPULSE_FORGOT_PASSWORD_EMAIL_RATE_LIMIT_BURST") {
+		t.Errorf("error %q does not name the invalid variable", err)
+	}
+}
+
 func TestPasswordResetEnabledRequiresAllVars(t *testing.T) {
 	full := map[string]string{
 		"TESTPULSE_DATABASE_URL":      "postgres://localhost/testpulse",

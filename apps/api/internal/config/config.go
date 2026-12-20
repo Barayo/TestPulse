@@ -26,6 +26,13 @@
 //	                        legitimate logins in quick succession (e.g. the
 //	                        E2E suite) should raise these rather than defeat
 //	                        the limiter globally.
+//	TESTPULSE_FORGOT_PASSWORD_EMAIL_RATE_LIMIT_PER_10MIN,
+//	TESTPULSE_FORGOT_PASSWORD_EMAIL_RATE_LIMIT_BURST
+//	                        (default 3, 1) forgot-password requests allowed
+//	                        per 10-minute window, keyed on the normalized
+//	                        recipient email rather than client IP
+//	                        (#273) — independent of, and in addition to,
+//	                        the per-IP limiter above.
 //	TESTPULSE_ALLOW_MISSING_MIGRATIONS
 //	                        (default "false") recovery escape hatch — see
 //	                        internal/db.MigrateWithOptions. Only set this
@@ -60,24 +67,26 @@ import (
 )
 
 type Config struct {
-	DatabaseURL             string
-	Addr                    string
-	LogLevel                string
-	AdminEmail              string
-	AdminPassword           string
-	SMTPHost                string
-	SMTPPort                string
-	SMTPUsername            string
-	SMTPPassword            string
-	SMTPFromAddress         string
-	PublicURL               string
-	LoginRateLimitPerMinute float64
-	LoginRateLimitBurst     int
-	AllowMissingMigrations  bool
-	EncryptionKey           string
-	MCPEnabled              bool
-	TLSCertFile             string
-	TLSKeyFile              string
+	DatabaseURL                          string
+	Addr                                 string
+	LogLevel                             string
+	AdminEmail                           string
+	AdminPassword                        string
+	SMTPHost                             string
+	SMTPPort                             string
+	SMTPUsername                         string
+	SMTPPassword                         string
+	SMTPFromAddress                      string
+	PublicURL                            string
+	LoginRateLimitPerMinute              float64
+	LoginRateLimitBurst                  int
+	ForgotPasswordEmailRateLimitPer10Min float64
+	ForgotPasswordEmailRateLimitBurst    int
+	AllowMissingMigrations               bool
+	EncryptionKey                        string
+	MCPEnabled                           bool
+	TLSCertFile                          string
+	TLSKeyFile                           string
 }
 
 // PasswordResetEnabled reports whether enough is configured to send a
@@ -145,6 +154,18 @@ func Load(getenv func(string) string) (Config, error) {
 		return Config{}, err
 	}
 	cfg.LoginRateLimitBurst = burst
+
+	forgotPasswordEmailPer10Min, err := parseFloatWithDefault(getenv("TESTPULSE_FORGOT_PASSWORD_EMAIL_RATE_LIMIT_PER_10MIN"), 3, "TESTPULSE_FORGOT_PASSWORD_EMAIL_RATE_LIMIT_PER_10MIN")
+	if err != nil {
+		return Config{}, err
+	}
+	cfg.ForgotPasswordEmailRateLimitPer10Min = forgotPasswordEmailPer10Min
+
+	forgotPasswordEmailBurst, err := parseIntWithDefault(getenv("TESTPULSE_FORGOT_PASSWORD_EMAIL_RATE_LIMIT_BURST"), 1, "TESTPULSE_FORGOT_PASSWORD_EMAIL_RATE_LIMIT_BURST")
+	if err != nil {
+		return Config{}, err
+	}
+	cfg.ForgotPasswordEmailRateLimitBurst = forgotPasswordEmailBurst
 
 	switch cfg.LogLevel {
 	case "debug", "info", "warn", "error":

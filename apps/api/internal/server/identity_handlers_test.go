@@ -2,8 +2,10 @@ package server
 
 import (
 	"crypto/tls"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -54,6 +56,37 @@ func TestSessionCookieSecure(t *testing.T) {
 				t.Errorf("Secure = %v, want %v", cookies[0].Secure, tc.wantSecure)
 			}
 		})
+	}
+}
+
+// TestForgotPasswordConsumesPerEmailBucketRegardlessOfAccountExistence
+// (#273): the per-email throttle must gate h.svc.ForgotPassword
+// unconditionally — before any account-existence check — so a
+// nonexistent email's bucket fills up exactly the same as a real one's.
+// If a future change special-cased "skip the limiter for an email with
+// no account" (impossible to even know without looking it up first),
+// that check itself would become a new enumeration side-channel. Here
+// the bucket is pre-exhausted directly (not via HTTP) for an
+// obviously-nonexistent email, then the handler is called with h.svc
+// left nil: a nil-pointer panic would mean the throttle failed to
+// short-circuit and the code fell through to a real service call.
+func TestForgotPasswordConsumesPerEmailBucketRegardlessOfAccountExistence(t *testing.T) {
+	h := &api{logger: slog.New(slog.DiscardHandler), forgotPasswordEmailLimiter: newLoginRateLimiter(1, 1)}
+
+	const email = "definitely-nobody@example.invalid"
+	if !h.forgotPasswordEmailLimiter.allow(normalizeEmailKey(email)) {
+		t.Fatal("first allow() call should succeed (burst 1) — test setup is wrong")
+	}
+	// Bucket is now exhausted for this email; h.svc is nil, so a panic
+	// below would mean forgotPassword didn't actually short-circuit.
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/auth/forgot-password",
+		strings.NewReader(`{"email":"`+email+`"}`))
+	rec := httptest.NewRecorder()
+
+	h.forgotPassword(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Errorf("status = %d, want 200 even when the per-email throttle trips", rec.Code)
 	}
 }
 

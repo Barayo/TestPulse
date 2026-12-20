@@ -31,7 +31,7 @@ type SSOConfig struct {
 	EncryptionKey string
 }
 
-func New(logger *slog.Logger, readiness ReadinessChecker, svc *service.Service, loginRateLimitPerMinute float64, loginRateLimitBurst int, sso *SSOConfig, mcpEnabled bool) http.Handler {
+func New(logger *slog.Logger, readiness ReadinessChecker, svc *service.Service, loginRateLimitPerMinute float64, loginRateLimitBurst int, forgotPasswordEmailRateLimitPer10Min float64, forgotPasswordEmailRateLimitBurst int, sso *SSOConfig, mcpEnabled bool) http.Handler {
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
 	r.Use(requestID)
@@ -64,7 +64,7 @@ func New(logger *slog.Logger, readiness ReadinessChecker, svc *service.Service, 
 
 		r.Get("/meta", handleMeta(svc, sso.Manager, mcpEnabled))
 		r.With(maxBodyBytes(unauthenticatedMaxBodyBytes)).Post("/setup", h.setupFirstAdmin)
-		mountAuth(r, h, loginRateLimitPerMinute, loginRateLimitBurst)
+		mountAuth(r, h, loginRateLimitPerMinute, loginRateLimitBurst, forgotPasswordEmailRateLimitPer10Min, forgotPasswordEmailRateLimitBurst)
 		mountPublicAPI(r, h)
 
 		r.Group(func(r chi.Router) {

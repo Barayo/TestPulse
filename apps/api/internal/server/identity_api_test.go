@@ -34,7 +34,10 @@ func apiServerWithAdminAndLoginRateLimit(t *testing.T, email, password string, p
 	if err := svc.BootstrapAdmin(context.Background(), email, password); err != nil {
 		t.Fatalf("BootstrapAdmin: %v", err)
 	}
-	return server.New(slog.New(slog.DiscardHandler), ok{}, svc, perMinute, burst, nil, true), svc
+	// Per-email forgot-password limit (#273) is unrelated to what this
+	// helper exercises (login), so it's left generous here — tests that
+	// need to control it use apiServerWithAdminAndMailer instead.
+	return server.New(slog.New(slog.DiscardHandler), ok{}, svc, perMinute, burst, 600, 50, nil, true), svc
 }
 
 // fakeMailer records every send in-memory — no network I/O (add-forgot-password).
@@ -52,8 +55,19 @@ func (f *fakeMailer) Send(_ context.Context, to, subject, body string) error {
 }
 
 // apiServerWithAdminAndMailer builds a server with password-reset email
-// enabled and a fake mailer, at the given login/forgot-password rate limit.
+// enabled and a fake mailer, at the given per-IP login/forgot-password
+// rate limit. The per-email forgot-password limit (#273) defaults to a
+// generous 600/10min, burst 50 — tests that need to control it directly
+// use apiServerWithAdminAndMailerAndEmailRateLimit instead.
 func apiServerWithAdminAndMailer(t *testing.T, email, password string, enabled bool, perMinute float64, burst int) (http.Handler, *fakeMailer) {
+	t.Helper()
+	return apiServerWithAdminAndMailerAndEmailRateLimit(t, email, password, enabled, perMinute, burst, 600, 50)
+}
+
+// apiServerWithAdminAndMailerAndEmailRateLimit is apiServerWithAdminAndMailer
+// with an explicit per-recipient-email forgot-password rate limit, for
+// tests that exercise that limit itself (#273).
+func apiServerWithAdminAndMailerAndEmailRateLimit(t *testing.T, email, password string, enabled bool, perMinute float64, burst int, emailPer10Min float64, emailBurst int) (http.Handler, *fakeMailer) {
 	t.Helper()
 	pool := testutil.Pool(t, "server")
 	fm := &fakeMailer{}
@@ -61,7 +75,7 @@ func apiServerWithAdminAndMailer(t *testing.T, email, password string, enabled b
 	if err := svc.BootstrapAdmin(context.Background(), email, password); err != nil {
 		t.Fatalf("BootstrapAdmin: %v", err)
 	}
-	return server.New(slog.New(slog.DiscardHandler), ok{}, svc, perMinute, burst, nil, true), fm
+	return server.New(slog.New(slog.DiscardHandler), ok{}, svc, perMinute, burst, emailPer10Min, emailBurst, nil, true), fm
 }
 
 // extractToken pulls the raw token out of a reset link a fakeMailer captured.
@@ -180,6 +194,29 @@ func TestScenario_LoginRejectsOversizedBody(t *testing.T) {
 		jmap{"email": oversized, "password": "correcthorse"}, 400, &errBody)
 }
 
+// callFromIP is callAs for an unauthenticated request, but setting
+// Fly-Client-IP so callers can simulate distinct source IPs — needed to
+// isolate the per-recipient-email forgot-password limiter (#273) from
+// the pre-existing per-client-IP one, which would otherwise also trip if
+// every request in a test shared httptest's default RemoteAddr.
+func callFromIP(t *testing.T, h http.Handler, ip, method, path string, body any, wantStatus int) {
+	t.Helper()
+	var buf bytes.Buffer
+	if body != nil {
+		if err := json.NewEncoder(&buf).Encode(body); err != nil {
+			t.Fatal(err)
+		}
+	}
+	req := httptest.NewRequest(method, path, &buf)
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Fly-Client-IP", ip)
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if rec.Code != wantStatus {
+		t.Fatalf("%s %s from %s = %d, want %d; body: %s", method, path, ip, rec.Code, wantStatus, rec.Body.String())
+	}
+}
+
 // --- Forgot / reset password (add-forgot-password) ---
 
 func TestScenario_ForgotPasswordAlwaysReturns200(t *testing.T) {
@@ -203,6 +240,34 @@ func TestScenario_ForgotPasswordRateLimited(t *testing.T) {
 	callAs(t, h, "", "POST", "/api/v1/auth/forgot-password", jmap{"email": "admin@example.com"}, 200, nil)
 	var errBody jmap
 	callAs(t, h, "", "POST", "/api/v1/auth/forgot-password", jmap{"email": "admin@example.com"}, 429, &errBody)
+}
+
+// TestScenario_ForgotPasswordPerEmailRateLimited (#273): a per-IP limit
+// alone can't stop a distributed sender — many source IPs, each
+// individually fine — from flooding one recipient. Four requests for the
+// same email from four distinct IPs (so the pre-existing per-IP limiter,
+// generous here, never trips) must all still return 200 (the per-email
+// throttle no-ops silently rather than 429ing, per the enumeration-safety
+// requirement — see design.md), but only the first should actually
+// reach the mailer.
+func TestScenario_ForgotPasswordPerEmailRateLimited(t *testing.T) {
+	h, fm := apiServerWithAdminAndMailerAndEmailRateLimit(t, "admin@example.com", "correcthorse", true, 600, 50, 3, 1)
+
+	ips := []string{"203.0.113.1", "203.0.113.2", "203.0.113.3", "203.0.113.4"}
+	for _, ip := range ips {
+		callFromIP(t, h, ip, "POST", "/api/v1/auth/forgot-password", jmap{"email": "admin@example.com"}, 200)
+	}
+	if len(fm.sent) != 1 {
+		t.Fatalf("sent = %d emails across %d distinct-IP requests for the same email, want exactly 1 (per-email throttle, burst 1)", len(fm.sent), len(ips))
+	}
+
+	// A 5th distinct IP doesn't help — the throttle is keyed on the
+	// recipient email, not the source IP, so this email's bucket is
+	// still exhausted regardless of which IP asks.
+	callFromIP(t, h, "203.0.113.5", "POST", "/api/v1/auth/forgot-password", jmap{"email": "admin@example.com"}, 200)
+	if len(fm.sent) != 1 {
+		t.Errorf("sent = %d emails, want still 1 (5th request for the same email, bucket still exhausted)", len(fm.sent))
+	}
 }
 
 func TestScenario_ResetPasswordWithValidTokenSucceeds(t *testing.T) {

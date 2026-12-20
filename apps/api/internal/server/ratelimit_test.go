@@ -124,3 +124,26 @@ func TestClientIPFallsBackToRemoteAddr(t *testing.T) {
 		t.Errorf("clientIP = %q, want 203.0.113.7", got)
 	}
 }
+
+// normalizeEmailKey is the per-recipient-email rate limiter's key
+// (#273) — two requests differing only in case/surrounding whitespace
+// must share one bucket, so varying either can't be used to evade the
+// limiter.
+
+func TestNormalizeEmailKeyLowercases(t *testing.T) {
+	if got := normalizeEmailKey("Admin@Example.COM"); got != "admin@example.com" {
+		t.Errorf("normalizeEmailKey = %q, want admin@example.com", got)
+	}
+}
+
+func TestNormalizeEmailKeyTrimsWhitespace(t *testing.T) {
+	if got := normalizeEmailKey("  admin@example.com  "); got != "admin@example.com" {
+		t.Errorf("normalizeEmailKey = %q, want admin@example.com", got)
+	}
+}
+
+func TestNormalizeEmailKeyCombined(t *testing.T) {
+	if got := normalizeEmailKey("  Admin@Example.COM  "); got != "admin@example.com" {
+		t.Errorf("normalizeEmailKey = %q, want admin@example.com", got)
+	}
+}

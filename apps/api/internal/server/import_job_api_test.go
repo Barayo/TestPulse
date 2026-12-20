@@ -19,7 +19,7 @@ func importJobServer(t *testing.T) (h http.Handler, admin string) {
 	t.Helper()
 	pool := testutil.Pool(t, "server")
 	svc := service.New(store.New(pool)).WithEncryptionKey("a-real-encryption-key")
-	handler := server.New(slog.New(slog.DiscardHandler), ok{}, svc, 5, 5, nil, true)
+	handler := server.New(slog.New(slog.DiscardHandler), ok{}, svc, 5, 5, 600, 50, nil, true)
 	if err := svc.BootstrapAdmin(context.Background(), "importer-admin@example.com", "correcthorse"); err != nil {
 		t.Fatalf("BootstrapAdmin: %v", err)
 	}
