@@ -300,7 +300,7 @@ copyright-notice-retention requirement (trademark-license-review).
 - run-parallel@1.2.0: MIT
 - scheduler@0.28.0: MIT
 - semver@6.3.2: ISC
-- semver@7.8.5: ISC
+- semver@7.8.6: ISC
 - shadcn@4.24.1: MIT
 - shebang-command@2.0.0: MIT
 - shebang-regex@3.0.0: MIT

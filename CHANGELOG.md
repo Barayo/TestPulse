@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+
+- Resolved 1 moderate Dependabot alert: bumped `semver` 7.8.5 → 7.8.6,
+  past the ReDoS-in-range-parsing advisory's first-patched version. (#278)
+
 ## [1.0.3] - 2026-12-20
 
 ### Security
