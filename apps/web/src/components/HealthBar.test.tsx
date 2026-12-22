@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react'
 import {
   HealthBar,
   healthLabel,
+  healthColorVar,
   StatusPill,
   ProgressBar,
   HealthRing,
@@ -137,6 +138,20 @@ describe('HealthRing', () => {
   it('colors a risk-band headline percentage with the risk token', () => {
     render(<HealthRing rate={10} />)
     expect(screen.getByText('10%')).toHaveClass('text-status-risk-fg')
+  })
+
+  it('gives a true 0% a visible minimum sliver, like HealthBar and ProgressBar, instead of a fully blank ring', () => {
+    render(<HealthRing rate={0} />)
+    expect(screen.getByTestId('health-ring')).toHaveStyle({
+      background: `conic-gradient(${healthColorVar(0)} 8%, var(--muted) 0)`,
+    })
+    expect(screen.getByText('0%')).toBeInTheDocument()
+  })
+
+  it('renders a fully blank ring for "no runs yet" (null), distinct from a true 0%', () => {
+    render(<HealthRing rate={null} />)
+    expect(screen.getByTestId('health-ring')).toHaveStyle({ background: 'var(--muted)' })
+    expect(screen.getByText('—')).toBeInTheDocument()
   })
 })
 

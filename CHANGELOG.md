@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `HealthRing` rendered a true 0% pass rate as a fully blank ring,
+  indistinguishable from the "no runs yet" (null) state; it now gets the
+  same 8% visible-minimum-sliver treatment `HealthBar`/`ProgressBar`
+  already use for a true 0%. (#248)
+
 ### Changed
 
 - `RunStatusBreakdown`'s stacked status bar only exposed per-segment detail

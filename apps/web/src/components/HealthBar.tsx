@@ -156,7 +156,10 @@ export function ProgressBar({ rate }: { rate: number | null }) {
 // custom size still reads as the same shape, not a thicker ring around a
 // tiny label (redesign-runs-list-triage-view).
 export function HealthRing({ rate, size }: { rate: number | null; size?: number }) {
-  const pct = rate ?? 0
+  // Same visible-minimum-sliver treatment as HealthBar/ProgressBar above: a
+  // true 0% (everything failed) must still read as a filled ring, not blend
+  // into the blank "no runs yet" (null) state.
+  const pct = rate === 0 ? 8 : (rate ?? 0)
   const innerSize = size !== undefined ? size * (34 / 44) : undefined
   const fontSize = size !== undefined ? size * (11 / 44) : undefined
   return (
