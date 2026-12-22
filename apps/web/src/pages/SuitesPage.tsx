@@ -60,7 +60,7 @@ function SuiteCard({
         menuRef.current?.openAt(e.clientX, e.clientY)
       }}
     >
-      <div className="relative overflow-hidden rounded-xl border bg-card transition-[transform,box-shadow] duration-150 hover:-translate-y-px hover:shadow-md">
+      <div className="relative overflow-hidden rounded-xl bg-card shadow-[var(--elev-1),var(--elev-rim)] transition-[transform,box-shadow] duration-150 hover:-translate-y-px hover:shadow-[var(--elev-1),0_0_0_1.5px_color-mix(in_oklch,var(--primary),transparent_65%)]">
         <span className={`absolute inset-y-0 left-0 w-1 ${accentSpineClass(suite.passRate)}`} aria-hidden="true" />
         <button
           type="button"

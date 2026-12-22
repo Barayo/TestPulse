@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- `SuiteCard` (Suites page) and `ReleaseCard` (Releases page) used a flat
+  `border` + generic Tailwind `shadow-md` on hover, the one pair of cards
+  the visual-elevation redesign hadn't reached yet — ported over the same
+  `--elev-1`/`--elev-rim` shadow and primary-tinted hover ring every other
+  card (`Card`, `ProjectLandingPanels`) already uses. (#246)
+
 ### Fixed
 
 - `HealthRing` rendered a true 0% pass rate as a fully blank ring,

@@ -72,6 +72,18 @@ describe('ReleasesPage', () => {
     expect(screen.getByText(/2 test plans/)).toBeInTheDocument()
   })
 
+  it('uses a real elevation shadow instead of a flat border, matching the rest of the app (#246)', async () => {
+    mockReleasesAPI(
+      [{ id: 'r1', key: 'SHOP-REL1', projectId: 'p1', name: '2026.1', description: '', status: 'active', createdAt: '2026-01-01T00:00:00Z' }],
+      { 'SHOP-REL1': { runCount: 14, passRate: 84 } },
+      {},
+    )
+    renderPage()
+    const card = (await screen.findByText('2026.1')).closest('li')?.querySelector('a') as HTMLElement
+    expect(card.className).toContain('shadow-[var(--elev-1),var(--elev-rim)]')
+    expect(card.className).not.toMatch(/(^| )border($| )/)
+  })
+
   it('shows an empty state with a create action when there are no releases', async () => {
     mockReleasesAPI([])
     renderPage()

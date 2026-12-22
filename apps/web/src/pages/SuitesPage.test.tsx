@@ -107,6 +107,17 @@ describe('SuitesPage', () => {
     expect(list.querySelector('.lucide-layers')).toBeInTheDocument()
   })
 
+  it('uses a real elevation shadow instead of a flat border, matching the rest of the app (#246)', async () => {
+    mockSuitesAPI(projectQA, [
+      { id: 's1', key: 'p1-S1', projectId: 'p1', name: 'Smoke', caseIds: [], createdAt: '', passRate: 90, lastRunAt: null },
+    ])
+    renderSuites()
+    const card = (await screen.findByText('Smoke')).closest('li')?.querySelector('div') as HTMLElement
+    expect(card.className).toContain('shadow-[var(--elev-1),var(--elev-rim)]')
+    expect(card.className).not.toContain('border ')
+    expect(card.className).not.toMatch(/(^| )border($| )/)
+  })
+
   it('shows "Never run" instead of a fake 0% for a suite with no runs yet', async () => {
     mockSuitesAPI(projectQA, [
       { id: 's1', key: 'p1-S1', projectId: 'p1', name: 'Onboarding', caseIds: [], createdAt: '', passRate: null, lastRunAt: null },

@@ -32,7 +32,7 @@ function ReleaseCard({ release, projectKey }: { release: ReleaseRow; projectKey:
     <li className="relative">
       <Link
         to={`/projects/${projectKey}/releases/${release.key}`}
-        className="relative flex flex-col gap-2.5 overflow-hidden rounded-xl border bg-card p-4 pl-5 text-left transition-[transform,box-shadow] duration-150 hover:-translate-y-px hover:shadow-md"
+        className="relative flex flex-col gap-2.5 overflow-hidden rounded-xl bg-card p-4 pl-5 text-left shadow-[var(--elev-1),var(--elev-rim)] transition-[transform,box-shadow] duration-150 hover:-translate-y-px hover:shadow-[var(--elev-1),0_0_0_1.5px_color-mix(in_oklch,var(--primary),transparent_65%)]"
       >
         <span
           className={`absolute inset-y-0 left-0 w-1 ${rate === null ? 'bg-border' : healthColor(rate)}`}
