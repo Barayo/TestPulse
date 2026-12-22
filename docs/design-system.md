@@ -28,9 +28,10 @@ disambiguate the value.
 ```
 
 **Rule**: badge or plain text? A badge is reserved for a value a user scans for at a glance
-across a list of items — right now, that's priority only. Everything else — platform, test
-type, tags, counts, version numbers — is a `PropertyRow` value. If you're reaching for a badge
-and the value isn't one of a small, fixed set of states, use a property row instead.
+across a list of items — a small, fixed set of states (priority, run open/closed, release
+lifecycle, sample/archived flags, flaky, and similar). Everything else — platform, test type,
+tags, counts, version numbers — is a `PropertyRow` value. If you're reaching for a badge and the
+value isn't one of a small, fixed set of states, use a property row instead.
 
 ## StatusPill vs. Badge vs. PropertyRow
 
@@ -39,9 +40,10 @@ Three components can all render "a value" — pick by what the value *is*, not b
 - **`StatusPill`** (`apps/web/src/components/HealthBar.tsx`): a health/status band **derived**
   from data — pass-rate thresholds mapped to Healthy/In progress/At risk/No runs yet. Use it
   where the underlying number needs a human-readable band, not the raw number itself.
-- **`Badge`**: a small, **fixed enum the user sets directly** — today, only case priority.
-  Reserved for a value scanned at a glance across a list of items (see the Property rows rule
-  above).
+- **`Badge`**: a small, **fixed enum** scanned at a glance across a list of items — case
+  priority, run open/closed, release lifecycle (active/maintained/eol), sample/archived flags,
+  flaky. Not reserved for priority alone; any small, fixed-set value a list of items needs
+  glanceable belongs here (see the Property rows rule above).
 - **`PropertyRow`**: everything else — any scalar property that isn't a derived status band
   and isn't priority.
 
@@ -305,8 +307,7 @@ language, gated behind an explicit confirm click — never a bare click-to-delet
 
 ## Icons
 
-`lucide-react` exclusively for UI icons — no emoji. (`FolderExplorerPage.tsx`'s emoji
-folder/case icons predate this and are a known inconsistency, tracked separately.)
+`lucide-react` exclusively for UI icons — no emoji.
 
 ## Breadcrumbs: the last segment truncates, earlier ones never wrap — until depth forces a collapse
 
