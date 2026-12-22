@@ -425,7 +425,12 @@ describe('InstanceSettingsPage', () => {
       mockAsTenantAdmin(true, true, 0, 0, 'teal')
       renderPage()
       await screen.findByRole('group', { name: 'Color theme' })
-      expect(appearanceSection().getByRole('button', { name: 'Teal' })).toHaveAttribute('aria-pressed', 'true')
+      // Same settled-vs-loading race as "indicates the current selection"
+      // above: the group and its buttons render before the instance-
+      // settings fetch resolves and sets colorTheme, so aria-pressed starts
+      // false for every preset — wait for it rather than asserting
+      // synchronously (#271).
+      await waitFor(() => expect(appearanceSection().getByRole('button', { name: 'Teal' })).toHaveAttribute('aria-pressed', 'true'))
 
       await userEvent.click(appearanceSection().getByRole('button', { name: 'Custom' }))
 
@@ -683,6 +688,13 @@ describe('InstanceSettingsPage', () => {
       })
       renderPage()
       const input = await screen.findByLabelText(/timeout/i)
+      // Same settled-vs-loading race documented on "shows the currently
+      // configured value" above: the input renders disabled, with an empty
+      // value, before the instance-settings fetch resolves — interacting
+      // with it this early either throws ("not editable" while disabled)
+      // or, if the fetch resolves mid-type, silently overwrites what was
+      // just typed. Wait for the loaded value first (#271).
+      await waitFor(() => expect(input).toHaveValue(30))
       await userEvent.clear(input)
       await userEvent.type(input, '14')
       await userEvent.click(within(input.closest('[data-slot="card"]') as HTMLElement).getByRole('button', { name: /save/i }))
@@ -698,6 +710,7 @@ describe('InstanceSettingsPage', () => {
       mockAsTenantAdmin(true, true, 0, 0, 'teal', '', 30)
       renderPage()
       const input = await screen.findByLabelText(/timeout/i)
+      await waitFor(() => expect(input).toHaveValue(30))
       await userEvent.clear(input)
       await userEvent.type(input, '0')
 
@@ -710,6 +723,7 @@ describe('InstanceSettingsPage', () => {
       mockAsTenantAdmin(true, true, 0, 0, 'teal', '', 30)
       renderPage()
       const input = await screen.findByLabelText(/timeout/i)
+      await waitFor(() => expect(input).toHaveValue(30))
       await userEvent.clear(input)
       await userEvent.type(input, '91')
 
