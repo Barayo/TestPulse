@@ -82,6 +82,7 @@ function mockExplorerAPI(overrides: Partial<Record<string, unknown>> = {}) {
     const casesPath = anon ? '/api/v1/public/projects/{projectKey}/cases' : '/api/v1/projects/{projectKey}/cases'
     const suitesPath = anon ? '/api/v1/public/projects/{projectKey}/suites' : '/api/v1/projects/{projectKey}/suites'
     const flakyPath = anon ? '/api/v1/public/projects/{projectKey}/flaky-cases' : '/api/v1/projects/{projectKey}/flaky-cases'
+    const auditPath = anon ? '/api/v1/public/projects/{projectKey}/audit' : '/api/v1/projects/{projectKey}/audit'
     if (path === projectPath)
       return Promise.resolve({
         data: { id: 'p1', name: 'Banca Móvil', archived: Boolean(overrides.archived), createdAt: '' },
@@ -106,6 +107,7 @@ function mockExplorerAPI(overrides: Partial<Record<string, unknown>> = {}) {
       return Promise.resolve({ data: overrides.permissions ?? allPermissions, response: { ok: true } })
     if (path === flakyPath)
       return Promise.resolve({ data: overrides.flakyCases ?? [], response: { ok: true } })
+    if (path === auditPath) return Promise.resolve({ data: overrides.audit ?? [], response: { ok: true } })
     if (path === '/api/v1/cases/{caseKey}/versions' && options?.params?.path?.caseKey === 'c1')
       return Promise.resolve({
         data: [
@@ -212,6 +214,20 @@ describe('FolderExplorerPage', () => {
     const list = await screen.findByRole('list', { name: 'Section contents' })
     expect(within(list).getByText('Nacionales')).toBeInTheDocument()
     expect(within(list).getByText('Daily transfer limit')).toBeInTheDocument()
+  })
+
+  it('shows a folder/case-scoped activity feed below the case list, filtering out other entity types (#247)', async () => {
+    mockExplorerAPI({
+      audit: [
+        { id: 'a1', actorKind: 'user', actorId: 'u1', actorName: 'Sam', action: 'created', entityType: 'case', entityId: 'c1', entityName: 'Daily transfer limit', projectId: 'p1', occurredAt: '2026-01-01T00:00:00Z' },
+        { id: 'a2', actorKind: 'user', actorId: 'u1', actorName: 'Sam', action: 'ran', entityType: 'run', entityId: 'r1', entityName: 'Nightly', projectId: 'p1', occurredAt: '2026-01-02T00:00:00Z' },
+      ],
+    })
+    renderExplorer()
+    await screen.findByText('Daily transfer limit')
+    const activity = await screen.findByRole('list', { name: 'Activity' })
+    expect(within(activity).getByText(/created case Daily transfer limit/i)).toBeInTheDocument()
+    expect(within(activity).queryByText(/Nightly/i)).not.toBeInTheDocument()
   })
 
   it('reflects folder depth in the breadcrumb, with Library as the root crumb — no leading project segment, the header chip covers that', async () => {

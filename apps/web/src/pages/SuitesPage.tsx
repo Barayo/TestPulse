@@ -10,6 +10,8 @@ import { LoadMoreButton } from '@/components/LoadMoreButton'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { trimProjectBreadcrumb } from '@/lib/trimProjectBreadcrumb'
 import { StatusPill, ProgressBar, healthColor } from '@/components/HealthBar'
+import { useProjectActivity } from '@/lib/useProjectActivity'
+import { ActivityPanel } from '@/components/ProjectLandingPanels'
 import { timeAgo } from '@/lib/timeAgo'
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from '@/components/ui/dialog'
 import { ConfirmBanner } from '@/components/ConfirmBanner'
@@ -110,6 +112,11 @@ export default function SuitesPage() {
   const permissions = useProjectPermissions(projectKey)
   const { user, loading: authLoading } = useAuth()
   const access = useProjectReadAccess(projectKey, user, authLoading)
+  // #247: Suites had a short card grid sitting atop an otherwise-empty
+  // stretch — reuses the landing page's own Activity panel and audit-log
+  // feed (project-activity-feed), filtered client-side to this entity
+  // type; no new backend capability needed.
+  const activity = useProjectActivity(projectKey, access === 'member', access === 'loading', { entityTypes: ['suite'] })
   const [project, setProject] = useState<Project>()
   const [notFound, setNotFound] = useState(false)
   const [suites, setSuites] = useState<Suite[]>([])
@@ -261,6 +268,8 @@ export default function SuitesPage() {
         </ul>
       )}
       <LoadMoreButton hasMore={!!suitesCursor} loading={loadingMoreSuites} onClick={() => void loadMoreSuites()} />
+
+      <ActivityPanel entries={activity.entries} />
 
       <Dialog open={creating} onOpenChange={setCreating}>
         <DialogContent className="sm:max-w-md">

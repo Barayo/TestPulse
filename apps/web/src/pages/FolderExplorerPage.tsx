@@ -24,6 +24,8 @@ import { Label } from '@/components/ui/label'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 import { useBumpDataRevision } from '@/lib/DataRevision'
 import { useProjectPermissions, useProjectReadAccess } from '@/lib/useProjectPermissions'
+import { useProjectActivity } from '@/lib/useProjectActivity'
+import { ActivityPanel } from '@/components/ProjectLandingPanels'
 import { useAuth } from '@/lib/useAuth'
 import { timeAgo } from '@/lib/timeAgo'
 import { isEditableElementFocused } from '@/lib/keyboardShortcutGuard'
@@ -417,6 +419,11 @@ export default function FolderExplorerPage() {
   const permissions = useProjectPermissions(projectKey)
   const { user, loading: authLoading } = useAuth()
   const access = useProjectReadAccess(projectKey, user, authLoading)
+  // #247: Library's content pane had a bounded case-list card sitting atop
+  // an otherwise-empty stretch — reuses the landing page's own Activity
+  // panel and audit-log feed (project-activity-feed), filtered client-side
+  // to this page's own entity types; no new backend capability needed.
+  const activity = useProjectActivity(projectKey, access === 'member', access === 'loading', { entityTypes: ['folder', 'case'] })
 
   const load = useCallback(async () => {
     // Waits for the session check and confirmed project read access before
@@ -1477,6 +1484,7 @@ export default function FolderExplorerPage() {
             </CardContent>
           </Card>
           <RunShortcutsHint shortcuts={librarySelectionShortcuts} />
+          <ActivityPanel entries={activity.entries} />
         </div>
       </div>
 

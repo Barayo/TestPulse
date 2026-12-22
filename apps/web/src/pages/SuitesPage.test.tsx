@@ -118,6 +118,33 @@ describe('SuitesPage', () => {
     expect(card.className).not.toMatch(/(^| )border($| )/)
   })
 
+  it('shows a suite-scoped activity feed below the card grid, filtering out other entity types (#247)', async () => {
+    mockGET.mockImplementation((path: string) => {
+      if (path === '/api/v1/users/me') return Promise.resolve({ data: authenticatedUser, response: { ok: true } })
+      if (path === '/api/v1/projects/{projectKey}') return Promise.resolve({ data: projectQA, response: { ok: true } })
+      if (path === '/api/v1/projects/{projectKey}/suites')
+        return Promise.resolve({
+          data: { items: [{ id: 's1', key: 'p1-S1', projectId: 'p1', name: 'Smoke', caseIds: [], createdAt: '', passRate: null, lastRunAt: null }], nextCursor: null },
+          response: { ok: true },
+        })
+      if (path === '/api/v1/projects/{projectKey}/permissions') return Promise.resolve({ data: fullPermissions, response: { ok: true } })
+      if (path === '/api/v1/projects/{projectKey}/audit')
+        return Promise.resolve({
+          data: [
+            { id: 'a1', actorKind: 'user', actorId: 'u1', actorName: 'Sam', action: 'created', entityType: 'suite', entityId: 's1', entityName: 'Smoke', projectId: 'p1', occurredAt: '2026-01-01T00:00:00Z' },
+            { id: 'a2', actorKind: 'user', actorId: 'u1', actorName: 'Sam', action: 'created', entityType: 'case', entityId: 'c1', entityName: 'Login works', projectId: 'p1', occurredAt: '2026-01-02T00:00:00Z' },
+          ],
+          response: { ok: true },
+        })
+      return Promise.resolve({ data: [], response: { ok: true } })
+    })
+    renderSuites()
+    await screen.findByText('Smoke')
+    const activity = await screen.findByRole('list', { name: 'Activity' })
+    expect(within(activity).getByText(/created suite Smoke/i)).toBeInTheDocument()
+    expect(within(activity).queryByText(/case/i)).not.toBeInTheDocument()
+  })
+
   it('shows "Never run" instead of a fake 0% for a suite with no runs yet', async () => {
     mockSuitesAPI(projectQA, [
       { id: 's1', key: 'p1-S1', projectId: 'p1', name: 'Onboarding', caseIds: [], createdAt: '', passRate: null, lastRunAt: null },

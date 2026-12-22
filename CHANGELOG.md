@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Suites and Library pages had a short, bounded card grid/case list sitting
+  atop an otherwise-empty stretch of the page. Both now show a "recent
+  activity" feed below their content, reusing the project landing page's
+  existing Activity panel and audit-log feed, filtered client-side to each
+  page's own entity types (suite; folder and case) — no new backend
+  capability. (#247)
+
 ### Changed
 
 - `SuiteCard` (Suites page) and `ReleaseCard` (Releases page) used a flat
