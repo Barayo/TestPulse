@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { RunStatusBreakdown } from './RunStatusBreakdown'
 
 describe('RunStatusBreakdown', () => {
@@ -69,5 +70,56 @@ describe('RunStatusBreakdown', () => {
     render(<RunStatusBreakdown total={0} counts={{}} emptyMessage="No runs yet in this project." />)
     expect(screen.getByText('No runs yet in this project.')).toBeInTheDocument()
     expect(screen.queryByText(/add cases to this run/i)).not.toBeInTheDocument()
+  })
+
+  describe('interactive segments', () => {
+    it('each segment is a focusable button exposing status, count, and percentage as its accessible name', () => {
+      render(<RunStatusBreakdown total={4} counts={{ pass: 3, failed: 1 }} />)
+      const pass = screen.getByTestId('run-status-segment-pass')
+      expect(pass.tagName).toBe('BUTTON')
+      expect(pass).toHaveAccessibleName('Pass · 3 of 4 · 75%')
+    })
+
+    it('shows a tooltip with the exact status, count, and percentage on hover, and hides it again on unhover', async () => {
+      const user = userEvent.setup()
+      render(<RunStatusBreakdown total={4} counts={{ pass: 3, failed: 1 }} />)
+      const failed = screen.getByTestId('run-status-segment-failed')
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+      await user.hover(failed)
+      const tooltip = screen.getByRole('tooltip')
+      expect(tooltip).toHaveTextContent('Failed')
+      expect(tooltip).toHaveTextContent('1 of 4')
+      expect(tooltip).toHaveTextContent('25%')
+      await user.unhover(failed)
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+    })
+
+    it('shows the tooltip on keyboard focus too', async () => {
+      const user = userEvent.setup()
+      render(<RunStatusBreakdown total={4} counts={{ pass: 3, failed: 1 }} />)
+      await user.tab()
+      expect(screen.getByTestId('run-status-segment-pass')).toHaveFocus()
+      expect(screen.getByRole('tooltip')).toBeInTheDocument()
+    })
+
+    it('hovering a segment dims the other segments but not itself', async () => {
+      const user = userEvent.setup()
+      render(<RunStatusBreakdown total={4} counts={{ pass: 3, failed: 1 }} />)
+      const pass = screen.getByTestId('run-status-segment-pass')
+      const failed = screen.getByTestId('run-status-segment-failed')
+      await user.hover(failed)
+      expect(failed.className).not.toContain('opacity-40')
+      expect(pass.className).toContain('opacity-40')
+    })
+
+    it('hovering a legend row dims the other bar segments, syncing the legend with the bar', async () => {
+      const user = userEvent.setup()
+      render(<RunStatusBreakdown total={4} counts={{ pass: 3, failed: 1 }} />)
+      const pass = screen.getByTestId('run-status-segment-pass')
+      const failedLegendRow = screen.getByText(/^failed$/i).closest('li')
+      expect(failedLegendRow).not.toBeNull()
+      await user.hover(failedLegendRow as HTMLElement)
+      expect(pass.className).toContain('opacity-40')
+    })
   })
 })

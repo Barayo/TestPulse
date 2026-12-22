@@ -1423,6 +1423,7 @@
   "RunShortcuts.keyboardShortcutsDialogTitle": "Keyboard shortcuts",
   "RunStatusBreakdown.defaultEmptyMessage": "No items yet — add cases to this run to see its status breakdown here.",
   "RunStatusBreakdown.passRateCaption": "pass · {{count}} items",
+  "RunStatusBreakdown.segmentDetail": "{{count}} of {{total}} · {{pct}}%",
   "RunStatusBreakdown.statusBlocked": "Blocked",
   "RunStatusBreakdown.statusBreakdownAriaLabel": "Status breakdown",
   "RunStatusBreakdown.statusFailed": "Failed",

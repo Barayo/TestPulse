@@ -1419,6 +1419,7 @@
   "RunShortcuts.keyboardShortcutsDialogTitle": "Raccourcis clavier",
   "RunStatusBreakdown.defaultEmptyMessage": "Pas encore d'éléments — ajoutez des cas à cette exécution pour voir ici sa répartition des statuts.",
   "RunStatusBreakdown.passRateCaption": "réussite · {{count}} éléments",
+  "RunStatusBreakdown.segmentDetail": "{{count}} sur {{total}} · {{pct}}%",
   "RunStatusBreakdown.statusBlocked": "Bloqué",
   "RunStatusBreakdown.statusBreakdownAriaLabel": "Répartition des statuts",
   "RunStatusBreakdown.statusFailed": "Échoué",

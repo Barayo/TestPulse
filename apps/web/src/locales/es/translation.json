@@ -1419,6 +1419,7 @@
   "RunShortcuts.keyboardShortcutsDialogTitle": "Atajos de teclado",
   "RunStatusBreakdown.defaultEmptyMessage": "Aún no hay elementos — añade casos a esta ejecución para ver aquí su desglose de estado.",
   "RunStatusBreakdown.passRateCaption": "aprobado · {{count}} elementos",
+  "RunStatusBreakdown.segmentDetail": "{{count}} de {{total}} · {{pct}}%",
   "RunStatusBreakdown.statusBlocked": "Bloqueado",
   "RunStatusBreakdown.statusBreakdownAriaLabel": "Desglose de estado",
   "RunStatusBreakdown.statusFailed": "Fallido",

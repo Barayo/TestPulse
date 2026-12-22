@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction, ParseKeys } from 'i18next'
 import type { components } from '@testpulse/shared/api'
@@ -54,6 +55,7 @@ export function RunStatusBreakdown({
   emptyMessage?: string
 }) {
   const { t } = useTranslation()
+  const [activeStatus, setActiveStatus] = useState<Status | null>(null)
   const effectiveEmptyMessage = emptyMessage ?? t('RunStatusBreakdown.defaultEmptyMessage')
   if (total === 0) {
     return (
@@ -77,35 +79,65 @@ export function RunStatusBreakdown({
         <span className="text-xs text-muted-foreground">{t('RunStatusBreakdown.passRateCaption', { count: total })}</span>
       </div>
       <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-border">
-        {STATUS_ORDER.filter((status) => (counts[status] ?? 0) > 0).map((status) => (
-          <span
-            key={status}
-            data-testid={`run-status-segment-${status}`}
-            title={`${statusLabel(status, t)} · ${counts[status]}`}
-            className="h-full"
-            style={{
-              width: `${((counts[status] ?? 0) / total) * 100}%`,
-              background: STATUS_COLOR[status],
-              backgroundImage: status === 'retest' ? RETEST_TEXTURE : undefined,
-            }}
-          />
-        ))}
-      </div>
-      <ul aria-label={t('RunStatusBreakdown.statusBreakdownAriaLabel')} className="flex flex-wrap gap-3 text-xs text-muted-foreground">
-        {STATUS_ORDER.map((status) => (
-          <li key={status} className="flex items-center gap-1.5">
-            <span
-              aria-hidden="true"
-              className="size-2 rounded-sm"
+        {STATUS_ORDER.filter((status) => (counts[status] ?? 0) > 0).map((status) => {
+          const count = counts[status] ?? 0
+          const pct = Math.round((count / total) * 100)
+          const detail = t('RunStatusBreakdown.segmentDetail', { count, total, pct })
+          const dimmed = activeStatus !== null && activeStatus !== status
+          return (
+            <button
+              key={status}
+              type="button"
+              data-testid={`run-status-segment-${status}`}
+              aria-label={`${statusLabel(status, t)} · ${detail}`}
+              onMouseEnter={() => setActiveStatus(status)}
+              onMouseLeave={() => setActiveStatus((s) => (s === status ? null : s))}
+              onFocus={() => setActiveStatus(status)}
+              onBlur={() => setActiveStatus((s) => (s === status ? null : s))}
+              className={`group relative h-full outline-none transition-[opacity,filter] duration-150 ease-out focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:brightness-110 ${dimmed ? 'opacity-40' : ''} ${activeStatus === status ? 'brightness-110' : ''}`}
               style={{
+                width: `${(count / total) * 100}%`,
                 background: STATUS_COLOR[status],
                 backgroundImage: status === 'retest' ? RETEST_TEXTURE : undefined,
               }}
-            />
-            <span>{statusLabel(status, t)}</span>
-            <span>{counts[status] ?? 0}</span>
-          </li>
-        ))}
+            >
+              {activeStatus === status && (
+                <span
+                  role="tooltip"
+                  className="pointer-events-none absolute bottom-[calc(100%+6px)] left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-lg border bg-popover px-2.5 py-1.5 text-left text-[11px] leading-tight text-popover-foreground shadow-lg"
+                >
+                  <span className="font-semibold">{statusLabel(status, t)}</span>
+                  <br />
+                  {detail}
+                </span>
+              )}
+            </button>
+          )
+        })}
+      </div>
+      <ul aria-label={t('RunStatusBreakdown.statusBreakdownAriaLabel')} className="flex flex-wrap gap-3 text-xs text-muted-foreground">
+        {STATUS_ORDER.map((status) => {
+          const dimmed = activeStatus !== null && activeStatus !== status
+          return (
+            <li
+              key={status}
+              onMouseEnter={() => setActiveStatus(status)}
+              onMouseLeave={() => setActiveStatus((s) => (s === status ? null : s))}
+              className={`-mx-1 flex items-center gap-1.5 rounded px-1 transition-[opacity,background-color] duration-150 ease-out ${activeStatus === status ? 'bg-muted' : ''} ${dimmed ? 'opacity-50' : ''}`}
+            >
+              <span
+                aria-hidden="true"
+                className="size-2 rounded-sm"
+                style={{
+                  background: STATUS_COLOR[status],
+                  backgroundImage: status === 'retest' ? RETEST_TEXTURE : undefined,
+                }}
+              />
+              <span>{statusLabel(status, t)}</span>
+              <span>{counts[status] ?? 0}</span>
+            </li>
+          )
+        })}
       </ul>
     </div>
   )

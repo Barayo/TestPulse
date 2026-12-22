@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- `RunStatusBreakdown`'s stacked status bar only exposed per-segment detail
+  through a plain browser `title` tooltip, and its legend was inert.
+  Segments are now real, focusable buttons with an accessible name and a
+  rich hover/focus tooltip (status, count, percentage); hovering or
+  focusing a segment dims its siblings, and the legend syncs
+  bidirectionally with the bar — hovering a legend row highlights its
+  segment too, giving thin slivers (e.g. a 1%-wide status) an easier hit
+  target than the bar alone. (#279)
+
 ### Security
 
 - Resolved 1 moderate Dependabot alert: bumped `semver` 7.8.5 → 7.8.6,

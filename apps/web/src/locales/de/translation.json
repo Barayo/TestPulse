@@ -1419,6 +1419,7 @@
   "RunShortcuts.keyboardShortcutsDialogTitle": "Tastenkombinationen",
   "RunStatusBreakdown.defaultEmptyMessage": "Noch keine Elemente — fügen Sie diesem Durchlauf Testfälle hinzu, um hier die Statusübersicht zu sehen.",
   "RunStatusBreakdown.passRateCaption": "bestanden · {{count}} Elemente",
+  "RunStatusBreakdown.segmentDetail": "{{count}} von {{total}} · {{pct}}%",
   "RunStatusBreakdown.statusBlocked": "Blockiert",
   "RunStatusBreakdown.statusBreakdownAriaLabel": "Statusübersicht",
   "RunStatusBreakdown.statusFailed": "Fehlgeschlagen",

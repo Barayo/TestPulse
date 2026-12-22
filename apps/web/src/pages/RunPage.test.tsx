@@ -515,7 +515,8 @@ describe('Status filter (rework-run-detail-ux)', () => {
     mockRunAPI([pendingItem, passItem, failedItem], summary)
     renderRun()
     await screen.findByText('Login works')
-    await userEvent.click(screen.getByRole('button', { name: /^failed/i }))
+    const group = screen.getByRole('group', { name: /filter items by status/i })
+    await userEvent.click(within(group).getByRole('button', { name: /^failed/i }))
 
     expect(screen.queryByText('Login works')).not.toBeInTheDocument()
     expect(screen.getByText('Logout works')).toBeInTheDocument()
@@ -595,7 +596,8 @@ describe('Group by status (rework-run-detail-ux)', () => {
     renderRun()
     await screen.findByText('Login works')
     await userEvent.click(screen.getByRole('switch', { name: /group by status/i }))
-    await userEvent.click(screen.getByRole('button', { name: /^failed/i }))
+    const group = screen.getByRole('group', { name: /filter items by status/i })
+    await userEvent.click(within(group).getByRole('button', { name: /^failed/i }))
 
     expect(screen.getByText('Failed · 1')).toBeInTheDocument()
     expect(screen.queryByText(/pass · 1/i)).not.toBeInTheDocument()
