@@ -51,21 +51,39 @@ describe('AuthLayout', () => {
     })
   })
 
-  it('renders the colored run-strip bars but no run-count or pass/fail claim', () => {
-    // The bars are purely decorative — no text asserts they're real data.
-    // Only the specific numeric caption ("14 passed") was the honesty
-    // problem (a claim with no real data behind it on a public
-    // unauthenticated page); the bars themselves were never that and
-    // stay, since founder feedback confirmed removing them read as
-    // boring, not as fixing anything.
-    renderAuthLayout()
-    const strip = document.querySelector('[data-slot="run-strip"]')
-    expect(strip).not.toBeNull()
-    expect(strip).toHaveAttribute('aria-hidden', 'true')
-    const bars = strip?.querySelectorAll('[data-slot="run-strip-bar"]') ?? []
-    expect(bars.length).toBe(16)
-    expect(screen.queryByText(/passed/i)).toBeNull()
-    expect(screen.queryByText(/last \d+ runs/i)).toBeNull()
+  describe('run-history sparkline (#245)', () => {
+    it('shows a loading skeleton, never fake data, while the Sample Project lookup is in flight', () => {
+      mockGET.mockImplementation(() => new Promise(() => {})) // never resolves
+      renderAuthLayout()
+      const strip = document.querySelector('[data-slot="run-strip"]')
+      expect(strip).not.toBeNull()
+      expect(screen.getByText('Sample Project · last 10 runs')).toBeInTheDocument()
+      expect(strip?.querySelector('[data-testid="run-history-bar"]')).toBeNull()
+    })
+
+    it('renders real per-run bars, with a real caption, once the Sample Project run history loads', async () => {
+      mockGET.mockImplementation((path: string) => {
+        if (path === '/api/v1/public/projects')
+          return Promise.resolve({ data: [{ id: 'p1', key: 'SP', name: 'Sample Project', archived: false, isSample: true, createdAt: '' }], response: { ok: true } })
+        if (path === '/api/v1/public/projects/{projectKey}/runs')
+          return Promise.resolve({
+            data: { items: [{ id: 'r1', key: 'SP-R1', passRate: 90, createdAt: '2026-01-01T00:00:00Z' }], nextCursor: null },
+            response: { ok: true },
+          })
+        return Promise.resolve({ data: undefined, response: { ok: false } })
+      })
+      renderAuthLayout()
+      expect(await screen.findByTestId('run-history-bar')).toBeInTheDocument()
+      expect(screen.getByText('Sample Project · last 10 runs')).toBeInTheDocument()
+    })
+
+    it('shows the empty state, not an error, when no public project is flagged as the Sample Project', async () => {
+      mockGET.mockResolvedValue({ data: [], response: { ok: true } })
+      renderAuthLayout()
+      await screen.findByText('Sample Project · last 10 runs')
+      expect(screen.queryByTestId('run-history-bar')).not.toBeInTheDocument()
+      expect(screen.queryByText(/error|failed|unavailable/i)).not.toBeInTheDocument()
+    })
   })
 
   it('gives the brand pane a grained surface', () => {

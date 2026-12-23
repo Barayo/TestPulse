@@ -750,6 +750,20 @@ describe('ProjectPage landing', () => {
       )
     })
 
+    it('shows a real pass-rate history sparkline below the ring/counts row (#245)', async () => {
+      mockProjectAPI({
+        runs: [
+          { id: 'r1', key: 'p1-R1', projectId: 'p1', name: 'Sprint 1', createdAt: '2026-01-01T00:00:00Z', passRate: 90 },
+          { id: 'r2', key: 'p1-R2', projectId: 'p1', name: 'Sprint 2', createdAt: '2026-01-02T00:00:00Z', passRate: 40 },
+        ],
+      })
+      renderProject()
+      const strip = within(await screen.findByTestId('summary-strip'))
+      expect(strip.getByText('Last 10 runs')).toBeInTheDocument()
+      const bars = await screen.findAllByTestId('run-history-bar')
+      expect(bars).toHaveLength(2)
+    })
+
     it('reflects the active project, not just the first entry in the summaries list', async () => {
       mockProjectAPI({
         summaries: [

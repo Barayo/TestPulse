@@ -600,20 +600,26 @@
 }
 
 /*
- * Run-strip glow (Pepe design review, restored alongside the bars — see
- * AuthLayout.tsx): a bar's own opacity can't also carry the glow's blend
- * mode without dimming the bar itself, so the glow is a separate
- * ::after layer using mix-blend-mode: screen against the pane's own
- * surface — needs real plain CSS (box-shadow + blend mode on a
- * pseudo-element), not expressible as a single Tailwind utility.
+ * RunHistorySparkline bar glow (#245, Pepe design review) — a bar's own
+ * opacity can't also carry the glow's blend mode without dimming the bar
+ * itself, so the glow is a separate ::after layer, needing real plain CSS
+ * (box-shadow + blend mode on a pseudo-element), not expressible as a
+ * single Tailwind utility. Two contexts share this class: the app's own
+ * real dark theme (ThemeProvider toggles .dark on <html>) and AuthLayout's
+ * forced-dark brand pane (a literal nested .dark instance regardless of
+ * the real theme) — both are just ".dark ancestor exists," so one rule
+ * covers both without a data-theme attribute.
  */
-.auth-run-strip-bar::after {
+.run-history-bar::after {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  box-shadow: 0 0 12px 0 currentColor;
-  opacity: 0.62;
+  box-shadow: 0 0 10px 0 currentColor;
+  opacity: 0.22;
+}
+.dark .run-history-bar::after {
+  opacity: 0.65;
   mix-blend-mode: screen;
 }
 
@@ -661,17 +667,5 @@
   .tp-rise {
     animation: none;
     opacity: 1;
-  }
-}
-
-@keyframes auth-run-strip-sweep {
-  0% {
-    left: -46px;
-  }
-  60% {
-    left: 150%;
-  }
-  100% {
-    left: 150%;
   }
 }

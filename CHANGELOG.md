@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- A real `RunHistorySparkline` component (actual pass rates across a
+  project's last 10 runs, from the already-existing bounded run-history
+  endpoint) replaces the login screen's old decorative, admittedly-fake
+  `RUN_STRIP_BARS` — the same component is now also mounted on the
+  authenticated project landing page's summary strip, both reading
+  real data; previously the only trend visualization anywhere in the
+  app was fake, on the one screen with no account to back it. No new
+  backend capability — the login screen's sparkline does a real two-hop
+  discovery (the public Sample Project, then its run history) via
+  already-existing public endpoints. (#245)
 - Suites and Library pages had a short, bounded card grid/case list sitting
   atop an otherwise-empty stretch of the page. Both now show a "recent
   activity" feed below their content, reusing the project landing page's

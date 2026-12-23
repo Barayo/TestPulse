@@ -6,6 +6,7 @@ import { api } from '@/lib/api'
 import { Badge } from '@/components/ui/badge'
 import { FoldersPanel, SuitesPanel, RunsPanel, ReportsPanel, ActivityPanel, ReleasesPanel, type LandingRelease } from '@/components/ProjectLandingPanels'
 import { HealthRing, StatusPill } from '@/components/HealthBar'
+import { RunHistorySparkline } from '@/components/RunHistorySparkline'
 import { useProjectLanding } from '@/lib/useProjectLanding'
 import { useProjectReportsTeaser } from '@/lib/useProjectReportsTeaser'
 import { useRunPassRateHistory } from '@/lib/useRunPassRateHistory'
@@ -307,6 +308,17 @@ export default function ProjectPage() {
           ) : (
             <div className="text-sm text-muted-foreground">{t('ProjectPage.noRunsYet')}</div>
           )}
+
+          {/* #245: the same RunHistorySparkline component AuthLayout's
+              login screen mounts, reading the exact passRateHistory data
+              this page already fetches (useRunPassRateHistory, line 67) —
+              no new hook call, just a second real render of the trend
+              this project landing page previously had no real data-viz
+              for anywhere except buried in the Reports panel teaser. */}
+          <div className="md:col-span-full">
+            <span className="tp-label mb-2 block">{t('ProjectPage.passRateHistoryLabel')}</span>
+            <RunHistorySparkline points={passRateHistory.points} loaded={passRateHistory.loaded} ariaLabel={t('ProjectPage.passRateHistoryLabel')} />
+          </div>
         </div>
       )}
 
