@@ -56,6 +56,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - Resolved 1 moderate Dependabot alert: bumped `semver` 7.8.5 → 7.8.6,
   past the ReDoS-in-range-parsing advisory's first-patched version. (#278)
+- Resolved 1 moderate Dependabot alert and 2 further high-severity
+  dev-tooling advisories found via `npm audit` during the same fix:
+  `postcss-selector-parser` 7.1.6 → 7.2.1 (quadratic-complexity DoS,
+  #75), `ws` 7.5.13/8.22.0 → 7.5.16/8.23.4 (unbounded-pong memory
+  exhaustion, #282), `parse5` 8.0.1 → 8.1.1 (surrogate-pairing DoS,
+  #283). All three are build/dev-only tooling (shadcn CLI, Lighthouse,
+  jsdom), not reachable from runtime user input.
 
 ## [1.0.3] - 2026-12-20
 
