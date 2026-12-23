@@ -15,7 +15,7 @@ Current status of every rung, one card per OpenSpec change (not per task — gra
 | v0.2 | Team-ready | `add-sso-oidc`, `add-project-rbac` |
 | v0.3 | Insight | `add-reporting`, `add-run-configurations`, `add-unit-test-inventory` |
 | v0.4 | Connected | `add-jira-connector` |
-| v0.5+ | Enterprise-curious | SAML, SCIM, advanced audit exports |
+| v0.5+ | Enterprise-curious | `add-social-login` (pulled forward), SAML, SCIM, advanced audit exports |
 
 ## v0.0 — Walking skeleton
 
@@ -62,7 +62,9 @@ The differentiator ships first: the MCP server is *in* the MVP, because a generi
 
 ## v0.5+ — Enterprise-curious
 
-SAML, SCIM provisioning, advanced audit exports, multiple simultaneous IdPs. Candidates for a future paid/hosted tier; the open core (including SSO) stays open.
+SAML, SCIM provisioning, advanced audit exports. Candidates for a future paid/hosted tier; the open core (including SSO) stays open.
+
+- `add-social-login` — **pulled forward** (2026-12-23), the same way `add-project-rbac` was pulled forward from v0.2: dedicated, branded login buttons (Google and GitHub mandatory; Microsoft/Entra ID a likely third, already OIDC-compatible under the hood) alongside today's single admin-configured OIDC provider, not replacing it. This is "multiple simultaneous IdPs," which this section originally deferred to a future paid/hosted tier — reconsidered because the login experience (not enterprise directory federation) was the actual driver, and that experience benefits every self-hosted instance, not just enterprise buyers. GitHub and LinkedIn aren't spec-compliant OIDC like Google/Okta/Entra (no discovery document, no id_token) — each needs its own OAuth2 Authorization Code handling, not just another issuer registered against the existing generic-OIDC pipeline. See `add-sso-oidc` (v0.2) for the existing single-provider architecture this extends.
 
 ## Backlog — ideas not yet scheduled to a rung
 
