@@ -89,7 +89,12 @@ test('Requirement: Folder URLs are slug-path based — navigate, move-redirect, 
   await page.getByRole('menuitem', { name: /move to…/i }).click()
   await page.getByRole('dialog').getByText('Security', { exact: true }).click()
   await expect(page.getByRole('dialog')).not.toBeVisible()
-  await expect(page.getByText('Authentication')).not.toBeVisible()
+  // Scoped to the section listing itself, not the whole page — the
+  // Library page's own recent-activity feed (#247) now legitimately shows
+  // "moved folder Authentication" below this listing once this very move
+  // completes, which a page-wide getByText('Authentication') would also
+  // match.
+  await expect(page.getByRole('list', { name: 'Section contents' }).getByText('Authentication')).not.toBeVisible()
 
   await page.goto(`/projects/${projectKey}/library/security/authentication`)
   expect(page.url()).toMatch(/\/library\/security\/authentication$/)
