@@ -86,6 +86,129 @@ func TestUserListAndSetTenantAdminAndDeactivate(t *testing.T) {
 	}
 }
 
+// add-onboarding-guide: OnboardingDismissedAt defaults nil (no backfill —
+// design.md Migration Plan #6), set exactly once, server-side, by
+// DismissOnboarding — never client-supplied.
+func TestUserOnboardingDismissedAtDefaultsNil(t *testing.T) {
+	s := testStore(t)
+	u := mustUser(t, s, "fresh@example.com", false)
+	if u.OnboardingDismissedAt != nil {
+		t.Errorf("OnboardingDismissedAt = %v, want nil for a freshly created user", u.OnboardingDismissedAt)
+	}
+
+	got, err := s.Users.Get(context.Background(), u.ID)
+	if err != nil {
+		t.Fatalf("Get: %v", err)
+	}
+	if got.OnboardingDismissedAt != nil {
+		t.Errorf("Get().OnboardingDismissedAt = %v, want nil", got.OnboardingDismissedAt)
+	}
+}
+
+func TestUserDismissOnboardingSetsTimestamp(t *testing.T) {
+	s := testStore(t)
+	ctx := context.Background()
+	u := mustUser(t, s, "dismiss@example.com", false)
+
+	before := time.Now()
+	if err := s.Users.DismissOnboarding(ctx, u.ID); err != nil {
+		t.Fatalf("DismissOnboarding: %v", err)
+	}
+
+	got, err := s.Users.Get(ctx, u.ID)
+	if err != nil {
+		t.Fatalf("Get: %v", err)
+	}
+	if got.OnboardingDismissedAt == nil {
+		t.Fatal("OnboardingDismissedAt = nil, want set after DismissOnboarding")
+	}
+	if got.OnboardingDismissedAt.Before(before.Add(-time.Second)) {
+		t.Errorf("OnboardingDismissedAt = %v, want roughly now (%v)", got.OnboardingDismissedAt, before)
+	}
+}
+
+// A second call must be a silent no-op — the original timestamp is never
+// advanced to the later call's time (design.md D2's concrete idempotency
+// requirement, per Luis's pre-implementation review finding: a plain
+// unconditional UPDATE, the shape Deactivate above uses, would let two
+// racing calls both "succeed" while silently re-advancing the timestamp).
+func TestUserDismissOnboardingTwiceIsNoOpNotAdvanced(t *testing.T) {
+	s := testStore(t)
+	ctx := context.Background()
+	u := mustUser(t, s, "dismiss-twice@example.com", false)
+
+	if err := s.Users.DismissOnboarding(ctx, u.ID); err != nil {
+		t.Fatalf("first DismissOnboarding: %v", err)
+	}
+	first, err := s.Users.Get(ctx, u.ID)
+	if err != nil {
+		t.Fatalf("Get: %v", err)
+	}
+
+	time.Sleep(10 * time.Millisecond)
+	if err := s.Users.DismissOnboarding(ctx, u.ID); err != nil {
+		t.Fatalf("second DismissOnboarding: %v", err)
+	}
+	second, err := s.Users.Get(ctx, u.ID)
+	if err != nil {
+		t.Fatalf("Get: %v", err)
+	}
+
+	if !first.OnboardingDismissedAt.Equal(*second.OnboardingDismissedAt) {
+		t.Errorf("timestamp advanced on second call: first=%v second=%v", first.OnboardingDismissedAt, second.OnboardingDismissedAt)
+	}
+}
+
+// Two concurrent calls against the same already-null account must both
+// return success, with the persisted timestamp matching exactly one of the
+// two calls' `now()` — never silently re-advancing (Luis's pre-
+// implementation review finding; exercises the conditional
+// `WHERE onboarding_dismissed_at IS NULL` update, not a plain
+// check-then-insert race).
+func TestUserDismissOnboardingConcurrentCallsDoNotRace(t *testing.T) {
+	s := testStore(t)
+	ctx := context.Background()
+	u := mustUser(t, s, "dismiss-race@example.com", false)
+
+	const n = 5
+	errs := make(chan error, n)
+	for i := 0; i < n; i++ {
+		go func() {
+			errs <- s.Users.DismissOnboarding(ctx, u.ID)
+		}()
+	}
+	for i := 0; i < n; i++ {
+		if err := <-errs; err != nil {
+			t.Errorf("concurrent DismissOnboarding: %v", err)
+		}
+	}
+
+	got, err := s.Users.Get(ctx, u.ID)
+	if err != nil {
+		t.Fatalf("Get: %v", err)
+	}
+	if got.OnboardingDismissedAt == nil {
+		t.Fatal("OnboardingDismissedAt = nil after concurrent dismiss calls, want set")
+	}
+
+	// A plain unconditional UPDATE would also leave this non-nil, so the
+	// check above alone can't catch a regression back to that shape. Issue
+	// one more call post-race and confirm it's still a no-op: only the
+	// conditional `WHERE ... IS NULL` guarantees the race couldn't have
+	// re-advanced the timestamp.
+	time.Sleep(10 * time.Millisecond)
+	if err := s.Users.DismissOnboarding(ctx, u.ID); err != nil {
+		t.Fatalf("post-race DismissOnboarding: %v", err)
+	}
+	after, err := s.Users.Get(ctx, u.ID)
+	if err != nil {
+		t.Fatalf("Get: %v", err)
+	}
+	if !got.OnboardingDismissedAt.Equal(*after.OnboardingDismissedAt) {
+		t.Errorf("timestamp advanced after the race settled: raced=%v after=%v", got.OnboardingDismissedAt, after.OnboardingDismissedAt)
+	}
+}
+
 func TestUserUpdateProfile(t *testing.T) {
 	s := testStore(t)
 	ctx := context.Background()

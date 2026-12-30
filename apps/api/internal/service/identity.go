@@ -588,6 +588,19 @@ func (s *Service) UpdateUserEmail(ctx context.Context, actor domain.Actor, userI
 	return user, nil
 }
 
+// DismissOwnOnboarding marks the caller's own account as having dismissed
+// the first-run onboarding guide (add-onboarding-guide) — self-only, same
+// actor-kind gate as UpdateOwnProfile, and idempotent (UserRepo.DismissOnboarding
+// is a no-op if already set). Not audit-logged: unlike a profile/password/
+// email change, this is cosmetic UI-chrome state with no security or
+// accountability significance, so it would only add noise to the audit log.
+func (s *Service) DismissOwnOnboarding(ctx context.Context, actor domain.Actor) error {
+	if actor.Kind != domain.ActorKindUser {
+		return invalid("only a human user has onboarding to dismiss")
+	}
+	return s.store.Users.DismissOnboarding(ctx, actor.ID)
+}
+
 // ChangeOwnPassword lets an authenticated user change their own password,
 // given proof they know the current one — one of three password-setting
 // paths, each substituting a different proof: an emailed single-use token

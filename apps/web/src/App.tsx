@@ -7,6 +7,7 @@ import { AuthProvider, useAuth } from '@/lib/useAuth'
 import { resolveLanguage } from '@/lib/resolveLanguage'
 import i18next from '@/i18n/index.ts'
 import { SessionExpiredModal } from '@/components/SessionExpiredModal'
+import { OnboardingModal } from '@/components/OnboardingModal'
 import ProjectsPage from '@/pages/ProjectsPage'
 import ProjectPage from '@/pages/ProjectPage'
 import SuitesPage from '@/pages/SuitesPage'
@@ -182,6 +183,7 @@ function ThemedApp() {
     <ThemeProvider colorTheme={colorTheme} customPalette={customPalette}>
       <DataRevisionProvider>
         <SessionExpiredModal />
+        <OnboardingModal />
         <Routes>
           <Route path="/setup" element={<SetupPage />} />
           <Route path="/login" element={<LoginPage />} />

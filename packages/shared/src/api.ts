@@ -2266,6 +2266,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/me/dismiss-onboarding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark the caller's own account as having dismissed the first-run onboarding guide
+         * @description Self-only, idempotent (add-onboarding-guide) — no request body; sets onboardingDismissedAt to the current server time if not already set. A second call after it's already set is a silent no-op, not an error; the timestamp is never advanced once set.
+         */
+        post: operations["dismissOwnOnboarding"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/me/avatar": {
         parameters: {
             query?: never;
@@ -3657,6 +3677,11 @@ export interface components {
             createdAt: string;
             /** @description True when this account must set a new password before doing anything else (add-change-own-password) — set by a Tenant Admin directly, or as a side effect of a generated temporary password. On the response to POST /auth/login, signals the frontend to show the required-change gate before the app shell. */
             mustChangePassword: boolean;
+            /**
+             * Format: date-time
+             * @description Null until this account skips or completes the first-run onboarding guide (add-onboarding-guide); set exactly once, server-side, by POST /users/me/dismiss-onboarding. Drives whether the onboarding modal opens on this account's next authenticated page load, regardless of browser/device.
+             */
+            onboardingDismissedAt?: string | null;
         };
         UserListPage: {
             items: components["schemas"]["User"][];
@@ -7972,6 +7997,25 @@ export interface operations {
                 content?: never;
             };
             400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    dismissOwnOnboarding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Dismissed (or already was — same response either way) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             401: components["responses"]["Unauthorized"];
         };
     };

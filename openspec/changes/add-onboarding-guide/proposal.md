@@ -1,0 +1,31 @@
+## Why
+
+As a brand-new user — especially one JIT-provisioned via SSO (`add-social-login`), who has never seen any TestPulse onboarding — when I land on my first authenticated screen, I want a short, skippable guide covering most of what the product actually does, tailored to what my role can act on, so I'm not left orienting myself from an empty page alone, plus a lightweight way to revisit tips later without re-showing the whole guide. Surfaced when a Tenant Admin noticed a freshly SSO-provisioned, zero-access user had nothing but a bare empty state (`ProjectsPage`'s zero-projects card, already improved separately in #285) and asked for a proper first-run guide. This is the product's primary introduction for a new account, so it's deliberately substantive rather than minimal — per explicit, direct feedback across four design-review rounds with Pepe: the first pass's 3 plain text steps needed real visuals ("something greater with images that show the capabilities"); 3 steps covering only the core domain model wasn't enough ("only 3 are not enough... to explain most of the capabilities"); a single sequence can't serve both a Tenant Admin and a regular project member, since much of what's worth covering (SSO/RBAC configuration, instance settings) only a Tenant Admin can act on ("should have one for admin, another one for regular users"); and even the resulting 6/9-step tracks were still missing capabilities the Tenant Admin explicitly named as important — Releases/Test Plans, importing existing tests, and requirements traceability — confirmed via a direct multiple-choice check, which also confirmed the guide should keep growing as linear steps rather than switching to a browsable-catalog format even past what Pepe had flagged as a practical length limit.
+
+## What Changes
+
+- New first-run onboarding modal: a skippable `Dialog` sequence, auto-selected by role from `AuthUser.isTenantAdmin` (already available client-side at modal-render time, no new fetch) — shown exactly once per account on first authenticated landing. Skip and completion end the sequence identically (no distinction is consumed downstream).
+  - **Regular-user track (9 steps)**, in order: Welcome to TestPulse; Organize in the Library; Bring in tests you already have; Run it, then track it; Group runs into a release; Trace coverage back to requirements; Catch the flaky ones; Link cases to Jira; Your agents can do this too. New steps are interleaved by theme, not appended — e.g. importing lands right after the Library step it extends, release/requirements land right after the run-and-track step they roll up.
+  - **Tenant Admin track (12 steps)**: the same 9 steps above, extended (not replaced) with 3 admin-only steps appended last: Bring your team in; Set who can do what; Configure SSO & instance settings. An admin is also a product user, so sees the base product-usage steps too, not only the admin-config ones. Every one of the 3 newly-added capabilities (import, releases, requirements) turned out to be reachable by a regular project member on real route-level authz grounds (viewing is universally readable; only *creating*/*managing* needs a project-scoped role independent of `isTenantAdmin`), so all three landed in the shared base track rather than being admin-gated.
+  - Each step's visual is a schematic illustration built from this app's own real component shapes and design tokens (not a screenshot — see design.md D6), reusing the closest real UI idiom for that step's subject rather than inventing new iconography.
+- New server-persisted `onboardingDismissedAt` timestamp on the user record (nullable), set the first time either track's sequence is skipped or completed — needed because neither `createdAt` (SSO/admin-invited accounts can predate a human's actual first session) nor client-only `localStorage` (would wrongly re-fire on a new device/browser) can reliably answer "has this account ever dismissed its first-run guide."
+- New persistent header affordance (`HelpCircleIcon`, next to the admin/user menu) opening an anchored tips popover — reuses the app's existing anchored-popover idiom (`useFloatingPosition` + portal + click-outside/Escape), not a new interaction primitive. A small dot indicates an unseen tip; tips-seen state is tracked client-side only (`localStorage`) since a tip resurfacing once on a new device is low-stakes, unlike the first-run modal. (This part of the design was approved as-is from the first round and is unchanged by the later step-count/track revisions.)
+- Tips content is a small hardcoded array (`id`, `icon`, `text`) — the same data-driven-array idiom as `PRODUCT_PROOF_POINTS`, so adding a tip later is a data change, not a markup change.
+
+## Capabilities
+
+### New Capabilities
+
+- `onboarding-guide`: the first-run modal sequence (content, skip/back/next behavior, exactly-once-per-account firing) and the tips popover (header entry point, unseen-tip indicator, tip content and client-side seen-state).
+
+### Modified Capabilities
+
+- `authentication`: the self-service profile surface (`GET`/`PATCH /api/v1/users/me`) gains a nullable `onboardingDismissedAt` field and a way to set it once (skip or complete), so the onboarding-guide capability has a reliable, per-account, cross-device signal to depend on.
+- `ui-navigation`: the persistent header gains a help/tips icon alongside the existing admin/user menu entries.
+
+## Impact
+
+- **Backend**: a new migration adding `users.onboarding_dismissed_at` (nullable timestamp); `domain.User`/`AuthUser` gain the field; `GET /api/v1/users/me` returns it; a small new endpoint (or a field added to the existing profile-update endpoint) sets it once.
+- **Frontend**: a new onboarding-modal component (reusing `Dialog`/`DialogContent`/`DialogFooter` exactly as `RolesPage.tsx` does); a new tips-popover component (reusing the existing anchored-popover idiom); a small hardcoded tips data array; a new header icon in the persistent layout; i18n copy across all 6 locales.
+- **Contract**: `packages/shared/openapi.yaml` gains the new field/endpoint; `make generate` regenerates the TypeScript client.
+- No change to existing authentication/navigation behavior beyond the additive field and the new header icon — nothing already shipped is removed or altered.

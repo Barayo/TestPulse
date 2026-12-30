@@ -1492,10 +1492,15 @@ type User struct {
 	// effect when InstanceSettings.PerUserLanguageEnabled is true;
 	// otherwise every visitor sees InstanceSettings.DefaultLanguage
 	// regardless of this value.
-	Language           *string    `json:"language"`
-	DeactivatedAt      *time.Time `json:"deactivatedAt"`
-	CreatedAt          time.Time  `json:"createdAt"`
-	MustChangePassword bool       `json:"mustChangePassword"`
+	Language      *string    `json:"language"`
+	DeactivatedAt *time.Time `json:"deactivatedAt"`
+	// OnboardingDismissedAt is nullable like DeactivatedAt — unset means the
+	// account has never skipped or completed the first-run onboarding guide
+	// (add-onboarding-guide design.md D1). Set exactly once, server-side, by
+	// UserRepo.DismissOnboarding — never client-supplied, never un-set.
+	OnboardingDismissedAt *time.Time `json:"onboardingDismissedAt"`
+	CreatedAt             time.Time  `json:"createdAt"`
+	MustChangePassword    bool       `json:"mustChangePassword"`
 	// OIDCSubject links this account to an external OIDC identity
 	// (add-sso-oidc); internal linkage detail, never serialized to clients.
 	OIDCSubject *string `json:"-"`

@@ -11,6 +11,9 @@ export type AuthUser = {
   timezone?: string | null
   language?: string | null
   mustChangePassword?: boolean
+  // Null until this account skips or completes the first-run onboarding
+  // guide (add-onboarding-guide) — drives whether OnboardingModal opens.
+  onboardingDismissedAt?: string | null
 }
 
 // The 10 admin-editable tokens for one light/dark mode of a custom palette

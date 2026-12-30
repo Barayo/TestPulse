@@ -334,6 +334,56 @@ func TestScenario_ChangeOwnPasswordRejectsWrongCurrentPassword(t *testing.T) {
 		jmap{"currentPassword": "wrong", "newPassword": "correcthorse-new"}, 401, &errBody)
 }
 
+// --- Onboarding dismissal (add-onboarding-guide) ---
+
+func TestScenario_CurrentUserOnboardingDismissedAtDefaultsNull(t *testing.T) {
+	h, _ := apiServerWithAdmin(t, "admin@example.com", "correcthorse")
+	cookie := loginCookie(t, h, "admin@example.com", "correcthorse")
+
+	var user jmap
+	callAs(t, h, cookie, "GET", "/api/v1/users/me", nil, 200, &user)
+	if user["onboardingDismissedAt"] != nil {
+		t.Errorf("onboardingDismissedAt = %v, want null for a freshly bootstrapped admin", user["onboardingDismissedAt"])
+	}
+}
+
+func TestScenario_DismissOwnOnboardingSetsTimestamp(t *testing.T) {
+	h, _ := apiServerWithAdmin(t, "admin@example.com", "correcthorse")
+	cookie := loginCookie(t, h, "admin@example.com", "correcthorse")
+
+	callAs(t, h, cookie, "POST", "/api/v1/users/me/dismiss-onboarding", nil, 204, nil)
+
+	var user jmap
+	callAs(t, h, cookie, "GET", "/api/v1/users/me", nil, 200, &user)
+	if user["onboardingDismissedAt"] == nil {
+		t.Error("onboardingDismissedAt = nil after dismiss-onboarding, want set")
+	}
+}
+
+func TestScenario_DismissOwnOnboardingTwiceIsNoOp(t *testing.T) {
+	h, _ := apiServerWithAdmin(t, "admin@example.com", "correcthorse")
+	cookie := loginCookie(t, h, "admin@example.com", "correcthorse")
+
+	callAs(t, h, cookie, "POST", "/api/v1/users/me/dismiss-onboarding", nil, 204, nil)
+	var first jmap
+	callAs(t, h, cookie, "GET", "/api/v1/users/me", nil, 200, &first)
+
+	callAs(t, h, cookie, "POST", "/api/v1/users/me/dismiss-onboarding", nil, 204, nil)
+	var second jmap
+	callAs(t, h, cookie, "GET", "/api/v1/users/me", nil, 200, &second)
+
+	if first["onboardingDismissedAt"] != second["onboardingDismissedAt"] {
+		t.Errorf("timestamp advanced on second dismiss call: first=%v second=%v", first["onboardingDismissedAt"], second["onboardingDismissedAt"])
+	}
+}
+
+func TestScenario_DismissOwnOnboardingRequiresAuthentication(t *testing.T) {
+	h, _ := apiServerWithAdmin(t, "admin@example.com", "correcthorse")
+
+	var errBody jmap
+	callAs(t, h, "", "POST", "/api/v1/users/me/dismiss-onboarding", nil, 401, &errBody)
+}
+
 func TestScenario_AdminTriggersPasswordResetEmail(t *testing.T) {
 	h, fm := apiServerWithAdminAndMailer(t, "admin@example.com", "correcthorse", true, 5, 5)
 	admin := loginCookie(t, h, "admin@example.com", "correcthorse")

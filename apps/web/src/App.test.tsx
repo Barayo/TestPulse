@@ -117,7 +117,12 @@ function mockProjectData() {
     if (path === '/api/v1/users/me')
       return Promise.resolve({
         response: { ok: true },
-        data: { id: 'u1', email: 'admin@example.com', isTenantAdmin: true },
+        data: {
+          id: 'u1',
+          email: 'admin@example.com',
+          isTenantAdmin: true,
+          onboardingDismissedAt: '2026-01-01T00:00:00Z',
+        },
       })
     if (path === '/api/v1/projects')
       return Promise.resolve({
@@ -331,7 +336,12 @@ describe('App shell', () => {
       if (path === '/readyz') return Promise.resolve({ response: { ok: true } })
       if (path === '/api/v1/users/me')
         return Promise.resolve({
-          data: { id: 'u1', email: 'admin@example.com', isTenantAdmin: true },
+          data: {
+            id: 'u1',
+            email: 'admin@example.com',
+            isTenantAdmin: true,
+            onboardingDismissedAt: '2026-01-01T00:00:00Z',
+          },
           response: { ok: true },
         })
       if (path === '/api/v1/projects')
@@ -392,7 +402,12 @@ describe('App shell', () => {
       if (path === '/readyz') return Promise.resolve({ response: { ok: true } })
       if (path === '/api/v1/users/me')
         return Promise.resolve({
-          data: { id: 'u1', email: 'admin@example.com', isTenantAdmin: true },
+          data: {
+            id: 'u1',
+            email: 'admin@example.com',
+            isTenantAdmin: true,
+            onboardingDismissedAt: '2026-01-01T00:00:00Z',
+          },
           response: { ok: true },
         })
       if (path === '/api/v1/runs/{runKey}') return Promise.reject(new Error('network down'))

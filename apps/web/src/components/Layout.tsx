@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ProjectSwitcher } from '@/components/ProjectSwitcher'
 import { AdminMenu } from '@/components/AdminMenu'
 import { UserMenu } from '@/components/UserMenu'
+import { TipsPopover } from '@/components/TipsPopover'
 import { HealthBadge } from '@/components/HealthBadge'
 import { useActiveProjectId } from '@/lib/useActiveProject'
 import { useProjectSummaries } from '@/lib/useProjectSummaries'
@@ -118,6 +119,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             {user && (
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 {user.isTenantAdmin && <AdminMenu />}
+                <TipsPopover />
                 <UserMenu user={user} onLogout={() => void handleLogout()} />
               </div>
             )}

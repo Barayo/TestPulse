@@ -72,6 +72,7 @@ func mountIdentity(r chi.Router, h *api) {
 		r.Get("/me", h.currentUser)
 		r.Patch("/me", h.updateCurrentUserProfile)
 		r.Post("/me/password", h.changeOwnPassword)
+		r.Post("/me/dismiss-onboarding", h.dismissOwnOnboarding)
 		r.Post("/me/avatar", h.updateCurrentUserAvatar)
 		r.Delete("/me/avatar", h.removeCurrentUserAvatar)
 		r.Get("/{userId}/avatar", h.getUserAvatar)
@@ -222,6 +223,15 @@ func (h *api) changeOwnPassword(w http.ResponseWriter, r *http.Request) {
 	}
 	actor, _ := domain.ActorFromContext(r.Context())
 	err = h.svc.ChangeOwnPassword(r.Context(), actor, in.CurrentPassword, in.NewPassword)
+	h.respond(w, http.StatusNoContent, nil, err)
+}
+
+// dismissOwnOnboarding is the self-service, idempotent action backing the
+// first-run onboarding guide (add-onboarding-guide) — no request body, sets
+// the caller's own account's dismissal timestamp if not already set.
+func (h *api) dismissOwnOnboarding(w http.ResponseWriter, r *http.Request) {
+	actor, _ := domain.ActorFromContext(r.Context())
+	err := h.svc.DismissOwnOnboarding(r.Context(), actor)
 	h.respond(w, http.StatusNoContent, nil, err)
 }
 

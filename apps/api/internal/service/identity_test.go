@@ -351,6 +351,59 @@ func TestNonTenantAdminCannotUpdateAnotherUsersEmail(t *testing.T) {
 
 // --- Change own password (add-change-own-password) ---
 
+// add-onboarding-guide: self-only, idempotent dismissal of the first-run
+// onboarding guide.
+func TestDismissOwnOnboardingSetsTimestamp(t *testing.T) {
+	s := testService(t)
+	ctx := context.Background()
+	user := mustCreateUser(t, s, "onboard@example.com", "correcthorse", false)
+	actor := actorFor(user)
+
+	if user.OnboardingDismissedAt != nil {
+		t.Fatalf("freshly created user already has OnboardingDismissedAt set: %v", user.OnboardingDismissedAt)
+	}
+	if err := s.DismissOwnOnboarding(ctx, actor); err != nil {
+		t.Fatalf("DismissOwnOnboarding: %v", err)
+	}
+
+	got, err := s.ListUsers(ctx)
+	if err != nil {
+		t.Fatalf("ListUsers: %v", err)
+	}
+	var dismissed *time.Time
+	for _, u := range got {
+		if u.ID == actor.ID {
+			dismissed = u.OnboardingDismissedAt
+		}
+	}
+	if dismissed == nil {
+		t.Error("OnboardingDismissedAt = nil after DismissOwnOnboarding, want set")
+	}
+}
+
+func TestDismissOwnOnboardingTwiceIsNoOp(t *testing.T) {
+	s := testService(t)
+	ctx := context.Background()
+	actor := actorFor(mustCreateUser(t, s, "onboard-twice@example.com", "correcthorse", false))
+
+	if err := s.DismissOwnOnboarding(ctx, actor); err != nil {
+		t.Fatalf("first DismissOwnOnboarding: %v", err)
+	}
+	if err := s.DismissOwnOnboarding(ctx, actor); err != nil {
+		t.Fatalf("second DismissOwnOnboarding: %v", err)
+	}
+}
+
+func TestDismissOwnOnboardingRejectsAgentActor(t *testing.T) {
+	s := testService(t)
+	ctx := context.Background()
+	agentActor := domain.Actor{Kind: domain.ActorKindAgent, ID: "some-token-id"}
+
+	if err := s.DismissOwnOnboarding(ctx, agentActor); err == nil {
+		t.Error("expected an error dismissing onboarding as an agent actor, got nil")
+	}
+}
+
 func TestChangeOwnPasswordUpdatesPasswordAndRevokesAllSessions(t *testing.T) {
 	s := testService(t)
 	ctx := context.Background()

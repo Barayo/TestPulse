@@ -2615,6 +2615,19 @@ paths:
         "204": { description: Password changed }
         "400": { $ref: "#/components/responses/ValidationError" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+  /api/v1/users/me/dismiss-onboarding:
+    post:
+      operationId: dismissOwnOnboarding
+      summary: Mark the caller's own account as having dismissed the first-run onboarding guide
+      description: >-
+        Self-only, idempotent (add-onboarding-guide) — no request body; sets
+        onboardingDismissedAt to the current server time if not already set.
+        A second call after it's already set is a silent no-op, not an
+        error; the timestamp is never advanced once set.
+      tags: [users]
+      responses:
+        "204": { description: Dismissed (or already was — same response either way) }
+        "401": { $ref: "#/components/responses/Unauthorized" }
   /api/v1/users/me/avatar:
     post:
       operationId: updateCurrentUserAvatar
@@ -4858,6 +4871,16 @@ components:
             password. On the response to POST /auth/login, signals the
             frontend to show the required-change gate before the app
             shell.
+        onboardingDismissedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: >-
+            Null until this account skips or completes the first-run
+            onboarding guide (add-onboarding-guide); set exactly once,
+            server-side, by POST /users/me/dismiss-onboarding. Drives
+            whether the onboarding modal opens on this account's next
+            authenticated page load, regardless of browser/device.
     UserListPage:
       type: object
       required: [items, nextCursor]
